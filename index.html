@@ -426,6 +426,40 @@ dialog.modal[open] { animation: pop .16s ease-out; }
 .toast.show { transform: none; opacity: 1; }
 .toast .btn { background: transparent; color: var(--paper); border-color: color-mix(in srgb, var(--paper) 35%, transparent); }
 
+/* ---------- gruppi: selezione e spostamento ---------- */
+.q-check { display: none; }
+.queue.selecting .q-grip { display: none; }
+.queue.placing .q-grip { visibility: hidden; pointer-events: none; }
+.queue.selecting .q-check { display: grid; place-items: center; justify-self: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--line-2); background: var(--surface); color: transparent; }
+.queue.selecting .q-check svg { width: 14px; height: 14px; }
+.queue.selecting .q-row { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.queue.selecting .q-row.picked { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.queue.selecting .q-row.picked .q-check { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.queue.selecting .q-act, .queue.placing .q-act { visibility: hidden; }
+.queue.placing .q-row { cursor: default; }
+.q-drop { display: block; }
+.q-drop button { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, var(--line-2)); border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--accent); font: 600 14px var(--font); }
+.q-drop button:hover, .q-drop button:focus-visible { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.q-drop svg { width: 15px; height: 15px; }
+.mode-head { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.mode-head b { display: block; font-size: 16px; }
+.mode-head p { margin: 3px 0 0; font-size: 14px; color: var(--ink-2); }
+.selbar { position: fixed; z-index: 36; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(620px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); }
+.selbar .sb-txt { flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; }
+.selbar .btn { background: transparent; color: var(--paper); border-color: color-mix(in srgb, var(--paper) 35%, transparent); }
+.selbar .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.selbar .btn:disabled { opacity: .45; }
+body.moding main { padding-bottom: 120px; }
+body.moding .toast-wrap { padding-bottom: 86px; }
+.q-row.flash { animation: qflash 2.4s ease; }
+@keyframes qflash { 0%, 35% { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); } 100% { background: var(--surface); } }
+@media (prefers-reduced-motion: reduce) { .q-row.flash { animation: none; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); } }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .piano { grid-template-columns: minmax(0, 1fr); }
@@ -456,6 +490,7 @@ dialog.modal[open] { animation: pop .16s ease-out; }
   .quick .btn { justify-content: center; }
   .q-row { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "g m d" "g w a"; row-gap: 2px; padding: 7px 6px 7px 4px; }
   .q-grip { grid-area: g; }
+  .q-check { grid-area: g; }
   .q-n, .q-subj { display: none; }
   .q-main { grid-area: m; }
   .q-main .sub-inline { display: inline; }
@@ -602,6 +637,10 @@ dialog.modal[open] { animation: pop .16s ease-out; }
   .bnav button[aria-current="page"] .ic { background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent); }
   .bnav .count { position: absolute; top: 0; left: calc(50% + 9px); margin: 0; }
   .toast-wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .selbar { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  body.moding main { padding-bottom: 170px; }
+  body.moding .toast-wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  .selbar .btn { min-height: 44px; padding: 0 12px; }
   body[data-tab="coda"] .toast-wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
   .icon-btn { width: 42px; height: 42px; }
   .btn { min-height: 40px; }
@@ -971,6 +1010,7 @@ const ICON = {
   copy: svg('<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.3"/><path d="M10.5 5.5V3.8a.8.8 0 00-.8-.8H3.8a.8.8 0 00-.8.8v5.9c0 .4.4.8.8.8h1.7"/>'),
   top: svg('<path d="M3.5 2.8h9M8 13.2V5.8M4.6 9.1L8 5.8l3.4 3.3"/>'),
   bottom: svg('<path d="M3.5 13.2h9M8 2.8v7.4M4.6 6.9L8 10.2l3.4-3.3"/>'),
+  stack: svg('<path d="M8 2.6l5.4 2.7L8 8 2.6 5.3z"/><path d="M2.6 8.2L8 10.9l5.4-2.7M2.6 11L8 13.7l5.4-2.7"/>'),
   play: svg('<path d="M5 3.5v9l7-4.5z"/>'),
   download: svg('<path d="M8 2.8v7.4M4.8 7.2L8 10.4l3.2-3.2M3 13.2h10"/>'),
   upload: svg('<path d="M8 10.4V3M4.8 6.2L8 3l3.2 3.2M3 13.2h10"/>'),
@@ -982,7 +1022,7 @@ let state = null;
 let storageOk = true;
 const undoStack = [];
 let dragging = false;
-const ui = { tab: 'piano', week: mondayOf(todayStr()), day: todayStr(), filter: 'all', showHistory: false, flashDay: null, openDay: weekday(todayStr()), qLimit: 50, projOpen: false, quick: { subjectId: null, activity: 'Lettura', duration: 60 }, focusQuick: false };
+const ui = { tab: 'piano', week: mondayOf(todayStr()), day: todayStr(), filter: 'all', showHistory: false, flashDay: null, openDay: weekday(todayStr()), qLimit: 50, projOpen: false, quick: { subjectId: null, activity: 'Lettura', duration: 60 }, focusQuick: false, sel: null, flash: null, scrollTo: null };
 
 const clampMin = (v, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.min(1440, Math.max(0, v)) : d; };
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
@@ -1002,7 +1042,8 @@ function sanitize(o) {
     tasks: o.tasks.filter(t => t && t.id).map(t => ({
       id: String(t.id), subjectId: String(t.subjectId || ''), activity: String(t.activity || ''), content: String(t.content || ''),
       duration: Math.max(0, Math.round(+t.duration || 0)), status: ['todo', 'done', 'cancelled'].includes(t.status) ? t.status : 'todo',
-      notBefore: isDate(t.notBefore) ? t.notBefore : null, note: String(t.note || ''), completedAt: t.completedAt ? +t.completedAt : null })),
+      notBefore: isDate(t.notBefore) ? t.notBefore : null, note: String(t.note || ''), completedAt: t.completedAt ? +t.completedAt : null,
+      ...(t.group ? { group: String(t.group).slice(0, 40) } : {}) })),
     template: o.template.map(d => ({ start: clampMin(d && d.start, 480), end: clampMin(d && d.end, 1440),
       blocks: (d && Array.isArray(d.blocks) ? d.blocks : []).filter(b => b).map(cleanBlock) })),
     exceptions: (Array.isArray(o.exceptions) ? o.exceptions : []).filter(e => e && isDate(e.date)).map(e => ({ ...cleanBlock(e), date: e.date })),
@@ -1135,6 +1176,8 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
+  if (ui.sel && ui.tab !== 'coda') ui.sel = null;
+  document.body.classList.toggle('moding', !!ui.sel);
   const M = buildModel();
   renderTopbar(M);
   for (const id of ['piano', 'coda', 'impegni', 'dati']) $(`#view-${id}`).hidden = id !== ui.tab;
@@ -1347,12 +1390,12 @@ function openQuickAdd() {
     <div class="field"><span>Attività</span><div class="chips" data-g="act">${chipActs.map(a => `<button type="button" class="chip" data-v="${esc(a)}" aria-pressed="${a === act}">${esc(a)}</button>`).join('')}</div><input name="activity" list="acts" value="${esc(chipActs.includes(ui.quick.activity) ? '' : ui.quick.activity)}" placeholder="Oppure scrivi un'altra attività" aria-label="Altra attività" autocomplete="off"></div>
     <label class="field"><span>Contenuto</span><input name="content" placeholder="es. cap. 3, pp 1-12" autocomplete="off"></label>
     <div class="field"><span>Durata</span><div class="chips" data-g="dur">${durs.map(m => `<button type="button" class="chip" data-v="${m}" aria-pressed="${m === +ui.quick.duration}">${fmtDur(m)}</button>`).join('')}</div></div>
-    <label class="field row-check"><input type="checkbox" name="top"><span>Mettila in cima: la fai per prima</span></label>
+    <div class="field"><span>Dove</span><div class="chips" data-g="pos"><button type="button" class="chip" data-v="subject" aria-pressed="true">Dopo le altre di <span data-subj-short>${esc((state.subjects.find(x => x.id === sid) || {}).short || '')}</span></button><button type="button" class="chip" data-v="bottom" aria-pressed="false">In fondo</button><button type="button" class="chip" data-v="top" aria-pressed="false">In cima</button></div></div>
   </form><p class="err" hidden></p>
   <div class="qa-more"><button type="button" class="btn ghost" data-more="batch">${ICON.plus} Ciclo di attività</button><button type="button" class="btn ghost" data-more="detail">${ICON.edit} Con più dettagli</button></div>`;
   const d = modal({ title: 'Nuova attività', html, foot: '<button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn primary" data-save>Aggiungi in coda</button>' });
   const f = d.querySelector('form'), err = d.querySelector('.err');
-  let subj = sid, dur = durs.includes(+ui.quick.duration) ? +ui.quick.duration : 60;
+  let subj = sid, dur = durs.includes(+ui.quick.duration) ? +ui.quick.duration : 60, pos = 'subject';
   if (!durs.includes(+ui.quick.duration)) d.querySelector('[data-g="dur"] [data-v="60"]').setAttribute('aria-pressed', 'true');
   f.addEventListener('submit', e => e.preventDefault());
   d.addEventListener('click', e => {
@@ -1360,7 +1403,8 @@ function openQuickAdd() {
     if (c) {
       const g = c.parentElement.dataset.g;
       c.parentElement.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-      if (g === 'subj') subj = c.dataset.v; else if (g === 'act') { act = c.dataset.v; f.activity.value = ''; } else if (g === 'dur') dur = +c.dataset.v;
+      if (g === 'subj') { subj = c.dataset.v; const sh = d.querySelector('[data-subj-short]'); if (sh) sh.textContent = (state.subjects.find(x => x.id === subj) || {}).short || ''; }
+      else if (g === 'act') { act = c.dataset.v; f.activity.value = ''; } else if (g === 'dur') dur = +c.dataset.v; else if (g === 'pos') pos = c.dataset.v;
       return;
     }
     const m = e.target.closest('[data-more]');
@@ -1371,14 +1415,16 @@ function openQuickAdd() {
     d.querySelectorAll('[data-g="act"] .chip').forEach(x => x.setAttribute('aria-pressed', String(v ? x.dataset.v === v : x.dataset.v === act)));
   });
   d.querySelector('[data-save]').addEventListener('click', () => {
-    const activity = f.activity.value.trim() || act, content = f.content.value.trim(), top = f.top.checked;
+    const activity = f.activity.value.trim() || act, content = f.content.value.trim();
     if (!activity) { err.textContent = 'Indica l\'attività, per esempio Lettura o Schema.'; err.hidden = false; return; }
     d.close();
     ui.quick = { subjectId: subj, activity, duration: dur };
+    let where = pos;
     mutate(st => {
       const t = { id: uid('t'), subjectId: subj, activity, content, duration: dur, status: 'todo', notBefore: null, note: '', completedAt: null };
-      if (top) st.tasks.unshift(t); else st.tasks.push(t);
-    }, top ? 'Aggiunta in cima alla coda' : 'Aggiunta in coda');
+      where = insertTasks(st, [t], pos, subj);
+    }, null);
+    toast(placeMsg(where, subj, 1), true);
   });
 }
 function openTaskSheet(id) {
@@ -1390,6 +1436,9 @@ function openTaskSheet(id) {
   const A = [];
   const add = (label, hint, fn, kind = '', icon = '') => A.push({ label, hint, fn, kind, icon });
   add('Completata', 'Chiude l\'attività: le successive anticipano', () => completeTask(t.id), 'primary', ICON.check);
+  const grp = t.status === 'todo' ? groupOf(t.id) : [];
+  if (grp.length > 1) add(`Sposta tutto il gruppo (${grp.length} attività)`, groupLabel(state.tasks.filter(x => grp.includes(x.id))), () => openMoveSheet(grp), '', ICON.stack);
+  if (t.status === 'todo') add('Sposta in un punto preciso', 'Per esempio dopo un\'altra attività della stessa materia', () => openMoveSheet([t.id]), '', ICON.down);
   if (i > 0) add('Falla per prima', 'Spostala in cima alla coda', () => moveTask(t.id, 'top'), '', ICON.top);
   if (i > 0) add('Sposta su', 'Un posto prima', () => moveTask(t.id, 'up'), '', ICON.up);
   if (i >= 0 && i < order.length - 1) add('Sposta giù', 'Un posto dopo', () => moveTask(t.id, 'down'), '', ICON.down);
@@ -1618,8 +1667,10 @@ function whenText(t, M) {
 function qRowHTML(t, n, M, total) {
   const s = M.subjById.get(t.subjectId), c = s ? s.color : '#7C88A2', ti = M.tinfo.get(t.id), stt = taskState(t, M);
   const pct = t.duration ? Math.min(100, (ti.used / t.duration) * 100) : 0;
-  return `<li class="q-row" data-id="${esc(t.id)}" style="--c:${c}">
+  const picking = ui.sel && ui.sel.mode === 'select', picked = picking && ui.sel.ids.includes(t.id);
+  return `<li class="q-row${picked ? ' picked' : ''}" data-id="${esc(t.id)}" style="--c:${c}"${picking ? ` role="checkbox" tabindex="0" aria-checked="${picked}"` : ''}>
     <button class="q-grip" data-drag aria-label="Riordina: trascina, oppure usa le frecce su e giù" title="Trascina per riordinare (oppure frecce su/giù, Home, Fine)">${ICON.grip}</button>
+    <span class="q-check" aria-hidden="true">${ICON.check}</span>
     <span class="q-n">${n}</span>
     <span class="q-subj" title="${esc(s ? s.name : '')}">${esc(s ? s.short : '—')}</span>
     <span class="q-main"><span class="sub-inline">${esc(s ? s.short : '')}</span><b>${esc(t.activity)}</b> <span class="ct">${esc(t.content)}</span>${t.notBefore ? `<em class="tag">dal ${fmtDayShort(t.notBefore)}</em>` : ''}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</span>
@@ -1629,6 +1680,7 @@ function qRowHTML(t, n, M, total) {
     <span class="q-act">
       <button class="icon-btn ok" data-act="task-complete" data-task="${esc(t.id)}" aria-label="Segna completata" title="Segna completata">${ICON.check}</button>
       <button class="icon-btn" data-act="task-edit" data-task="${esc(t.id)}" aria-label="Modifica" title="Modifica">${ICON.edit}</button>
+      <button class="icon-btn" data-act="task-group" data-task="${esc(t.id)}" aria-label="Sposta in un punto preciso, anche con il suo gruppo" title="Sposta, anche con il suo gruppo">${ICON.stack}</button>
       <button class="icon-btn" data-act="task-up" data-task="${esc(t.id)}" aria-label="Sposta su" title="Sposta su" ${n === 1 ? 'disabled' : ''}>${ICON.up}</button>
       <button class="icon-btn" data-act="task-down" data-task="${esc(t.id)}" aria-label="Sposta giù" title="Sposta giù" ${n === total ? 'disabled' : ''}>${ICON.down}</button>
     </span></li>`;
@@ -1651,7 +1703,17 @@ function renderCoda(M) {
       <span class="dur"><input name="duration" type="number" min="5" step="5" value="${ui.quick.duration}" aria-label="Durata in minuti"><span>min</span></span>
       <button class="btn primary" type="submit">${ICON.plus} Aggiungi in coda</button></form>` : '';
   const chips = `<div class="fchips" role="group" aria-label="Filtra per materia"><button class="chip" data-act="qfilter" data-f="all" aria-pressed="${ui.filter === 'all'}">Tutte <span>${todo.length}</span></button>${state.subjects.map(x => `<button class="chip" data-act="qfilter" data-f="${esc(x.id)}" aria-pressed="${ui.filter === x.id}" style="--c:${x.color}"><i></i>${esc(x.short)} <span>${todo.filter(t => t.subjectId === x.id).length}</span></button>`).join('')}</div>`;
-  const lim = isNarrow() ? ui.qLimit : Infinity, shown = vis.slice(0, lim);
+  const placing = ui.sel && ui.sel.mode === 'place' ? new Set(ui.sel.ids) : null;
+  const visQ = placing ? vis.filter(t => !placing.has(t.id)) : vis;
+  const lim = isNarrow() ? ui.qLimit : Infinity, shown = visQ.slice(0, lim);
+  let listHTML;
+  if (visQ.length) {
+    const rows = placing
+      ? shown.map((t, i) => dropHTML('before', t.id) + qRowHTML(t, i + 1, M, visQ.length)).join('') + (shown.length ? dropHTML('after', shown[shown.length - 1].id) : '')
+      : shown.map((t, i) => qRowHTML(t, i + 1, M, visQ.length)).join('');
+    listHTML = `<ol class="queue${ui.sel ? (placing ? ' placing' : ' selecting') : ''}" id="queue">${rows}</ol>${visQ.length > shown.length ? `<button class="btn more-btn" data-act="q-more">Mostra altre ${visQ.length - shown.length}</button>` : ''}`;
+  } else if (placing) listHTML = '<div class="empty-q">Qui non ci sono altre attività: scegli un\'altra materia nei filtri qui sopra.</div>';
+  else listHTML = `<div class="empty-q">${todo.length ? 'Nessuna attività per questa materia.' : state.subjects.length ? 'La coda è vuota. Aggiungi la prossima attività qui sopra, oppure un intero ciclo (lettura, schema, testing…) con «Aggiungi un ciclo di attività».' : 'Crea prima una materia, poi aggiungi le attività.'}</div>`;
   $('#view-coda').innerHTML = `<div class="page-head"><div><h1>Coda PACR</h1><p>Le attività vengono messe in calendario nell'ordine della lista, negli spazi liberi da adesso in avanti. Trascina dalla maniglia per riordinare.</p></div></div>
     ${storageBanner()}
     <div class="subjects">${subjCards}<button class="subj add" data-act="subj-new">${ICON.plus} Nuova materia</button></div>
@@ -1660,15 +1722,26 @@ function renderCoda(M) {
     <div class="toolbar">
       <button class="btn" data-act="batch">${ICON.plus} Aggiungi un ciclo di attività</button>
       <button class="btn ghost" data-act="task-new">Attività con più dettagli</button>
+      <button class="btn ghost" data-act="sel-start">${ICON.stack} Sposta più attività insieme</button>
       <span class="spacer"></span>
       <select data-change="filter" aria-label="Filtra per materia"><option value="all">Tutte le materie (${todo.length})</option>${state.subjects.map(s => `<option value="${esc(s.id)}" ${ui.filter === s.id ? 'selected' : ''}>${esc(s.name)} (${todo.filter(t => t.subjectId === s.id).length})</option>`).join('')}</select>
     </div>
-    ${vis.length ? `<ol class="queue" id="queue">${shown.map((t, i) => qRowHTML(t, i + 1, M, vis.length)).join('')}</ol>${vis.length > shown.length ? `<button class="btn more-btn" data-act="q-more">Mostra altre ${vis.length - shown.length}</button>` : ''}` : `<div class="empty-q">${todo.length ? 'Nessuna attività per questa materia.' : state.subjects.length ? 'La coda è vuota. Aggiungi la prossima attività qui sopra, oppure un intero ciclo (lettura, schema, testing…) con «Aggiungi un ciclo di attività».' : 'Crea prima una materia, poi aggiungi le attività.'}</div>`}
+    ${modeHeadHTML()}${listHTML}
     <section class="history"><div class="toolbar"><h2 style="margin:0">Completate e annullate <span class="muted" style="font-size:18px">${hist.length}</span></h2>${hist.length ? `<button class="btn sm ghost" data-act="toggle-history">${ui.showHistory ? 'Nascondi' : 'Mostra'}</button>` : ''}</div>
     ${ui.showHistory && hist.length ? `<ul class="hlist">${hist.map(t => { const s = M.subjById.get(t.subjectId); return `<li><span class="ic ${t.status === 'cancelled' ? 'cx' : ''}">${t.status === 'done' ? ICON.check : ICON.x}</span><span class="tx"><b>${esc(s ? s.short : '')} ${esc(t.activity)}</b> ${esc(t.content)}<small>${t.status === 'done' ? (t.completedAt ? `completata ${fmtDayShort(dstr(new Date(t.completedAt)))}` : 'completata') : 'annullata'}</small></span><button class="btn sm ghost" data-act="task-reopen" data-task="${esc(t.id)}">Riapri</button><button class="icon-btn no" data-act="task-del" data-task="${esc(t.id)}" aria-label="Elimina" title="Elimina">${ICON.trash}</button></li>`; }).join('')}</ul>` : ''}</section>
-    ${state.subjects.length ? `<button class="fab" data-act="quick-add" aria-label="Aggiungi un'attività in coda">${ICON.plus}</button>` : ''}`;
+    ${state.subjects.length && !ui.sel ? `<button class="fab" data-act="quick-add" aria-label="Aggiungi un'attività in coda">${ICON.plus}</button>` : ''}${selBarHTML()}`;
   if (ui.focusQuick) { ui.focusQuick = false; const c = $('#quick [name="content"]'); if (c) c.focus(); }
   if (ui.refocusGrip) { const g = $(`.q-row[data-id="${CSS.escape(ui.refocusGrip)}"] .q-grip`); ui.refocusGrip = null; if (g) { g.focus(); g.scrollIntoView({ block: 'nearest' }); } }
+  if (ui.flash) {
+    const rows = ui.flash.map(id => $(`.q-row[data-id="${CSS.escape(id)}"]`)).filter(Boolean);
+    ui.flash = null;
+    rows.forEach(r => r.classList.add('flash'));
+    if (rows[0]) rows[0].scrollIntoView({ block: 'center' });
+  } else if (ui.scrollTo) {
+    const r = $(`.q-row[data-id="${CSS.escape(ui.scrollTo)}"]`);
+    ui.scrollTo = null;
+    if (r) r.scrollIntoView({ block: 'center' });
+  }
 }
 
 // ===== Impegni =====
@@ -1944,6 +2017,162 @@ function moveTask(id, where) {
   if (ids.join() === old.join()) return;
   applyOrder(old, ids, where === 'top' ? 'Spostata in cima alla coda' : where === 'bottom' ? 'Spostata in fondo alla coda' : 'Ordine aggiornato');
 }
+// ===== Gruppi: le attività di una stessa lezione o capitolo si spostano insieme =====
+// Le attività create insieme da «Aggiungi un ciclo» hanno lo stesso "group". Per quelle di prima
+// il gruppo si riconosce dal contenuto: stessa materia, stessa prima parola (es. «7.CNN», «2NGS.02.»,
+// «Lezione 10»), attività consecutive in coda.
+const LESSON_WORD = /^(lezione|lez\.?|lesson|lecture|capitolo|cap\.?|chapter|ch\.?|modulo|module|unità|unita|unit|parte|part|settimana|week|lab|esercitazione)$/i;
+function groupKey(t) {
+  const w = String(t.content || '').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  const k = LESSON_WORD.test(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0];
+  return `${t.subjectId}|${k.toLowerCase().replace(/[.,;:–—-]+$/, '')}`;
+}
+function groupOf(id) {
+  const todo = state.tasks.filter(t => t.status === 'todo');
+  const i = todo.findIndex(t => t.id === id);
+  if (i < 0) return [id];
+  const t = todo[i];
+  if (t.group) return todo.filter(x => x.group === t.group).map(x => x.id);
+  const key = groupKey(t);
+  if (!key) return [id];
+  const same = x => !x.group && groupKey(x) === key;
+  let a = i, b = i;
+  while (a > 0 && same(todo[a - 1])) a--;
+  while (b < todo.length - 1 && same(todo[b + 1])) b++;
+  return todo.slice(a, b + 1).map(x => x.id);
+}
+const cut = (str, n) => (str.length > n ? `${str.slice(0, n - 1).trim()}…` : str);
+const taskTitle = t => `${t.activity}${t.content ? ' ' + t.content : ''}`;
+function groupLabel(list) {
+  if (!list.length) return '';
+  let pre = list[0].content || '';
+  for (const t of list) {
+    const c = t.content || '';
+    let i = 0;
+    while (i < pre.length && i < c.length && pre[i] === c[i]) i++;
+    pre = pre.slice(0, i);
+  }
+  pre = pre.replace(/[\s.,;:–—-]+$/, '').trim();
+  return cut(pre.length >= 2 ? pre : taskTitle(list[0]), 72);
+}
+function orderAfterMove(tasks, ids, where) {
+  const sel = new Set(ids);
+  const moving = tasks.filter(t => sel.has(t.id)), rest = tasks.filter(t => !sel.has(t.id));
+  let at = rest.length;
+  if (where.top) { const k = rest.findIndex(t => t.status === 'todo'); at = k < 0 ? rest.length : k; }
+  else if (where.after) { const k = rest.findIndex(t => t.id === where.after); at = k < 0 ? rest.length : k + 1; }
+  else if (where.before) { const k = rest.findIndex(t => t.id === where.before); at = k < 0 ? rest.length : k; }
+  rest.splice(at, 0, ...moving);
+  return rest;
+}
+const todoKey = list => list.filter(t => t.status === 'todo').map(t => t.id).join(',');
+const isNoop = (ids, where) => todoKey(orderAfterMove(state.tasks, ids, where)) === todoKey(state.tasks);
+function moveGroup(ids, where, label) {
+  ids = ids.filter(id => state.tasks.some(t => t.id === id && t.status === 'todo'));
+  if (!ids.length) return;
+  ui.sel = null;
+  if (isNoop(ids, where)) { render(); toast(ids.length === 1 ? 'È già in quel punto' : 'Sono già in quel punto', false); return; }
+  const after = orderAfterMove(state.tasks, ids, where).filter(t => t.status === 'todo' && (ui.filter === 'all' || t.subjectId === ui.filter));
+  const first = after.findIndex(t => ids.includes(t.id));
+  if (first >= ui.qLimit) ui.qLimit = first + ids.length + 20;
+  ui.flash = [...ids];
+  buzz();
+  mutate(st => { st.tasks = orderAfterMove(st.tasks, ids, where); }, ids.length === 1 ? `Spostata ${label}` : `${ids.length} attività spostate ${label}`);
+}
+function showInQueue(ids) {
+  const todo = state.tasks.filter(t => t.status === 'todo');
+  if (ui.filter !== 'all' && !todo.some(t => ids.includes(t.id) && t.subjectId === ui.filter)) ui.filter = 'all';
+  const vis = todo.filter(t => ui.filter === 'all' || t.subjectId === ui.filter);
+  const k = vis.findIndex(t => ids.includes(t.id));
+  if (k >= ui.qLimit) ui.qLimit = k + 30;
+  if (k >= 0) ui.scrollTo = vis[k].id;
+}
+function enterSelect(ids) {
+  ui.tab = 'coda';
+  ui.sel = { mode: 'select', ids: [...ids] };
+  showInQueue(ids);
+  render();
+}
+function enterPlace(ids) {
+  ui.tab = 'coda';
+  ui.sel = { mode: 'place', ids: [...ids] };
+  render();
+  const q = $('#queue') || $('#view-coda .mode-head');
+  if (q) q.scrollIntoView({ block: 'start' });
+}
+function toggleSel(id) {
+  if (!ui.sel) return;
+  const i = ui.sel.ids.indexOf(id);
+  if (i >= 0) ui.sel.ids.splice(i, 1); else ui.sel.ids.push(id);
+  buzz();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+function openMoveSheet(ids, { fromSelect = false } = {}) {
+  const todo = state.tasks.filter(t => t.status === 'todo'), sel = new Set(ids);
+  const list = todo.filter(t => sel.has(t.id));
+  if (!list.length) return;
+  ids = list.map(t => t.id);
+  const subjIds = [...new Set(list.map(t => t.subjectId))];
+  const sj = subjIds.length === 1 ? state.subjects.find(x => x.id === subjIds[0]) : null;
+  const A = [];
+  const add = (label, hint, fn, kind = '', icon = '') => A.push({ label, hint, fn, kind, icon });
+  if (sj) {
+    const firstIdx = todo.findIndex(t => sel.has(t.id));
+    let prev = null, last = null;
+    for (let i = firstIdx - 1; i >= 0; i--) if (!sel.has(todo[i].id) && todo[i].subjectId === sj.id) { prev = todo[i]; break; }
+    for (let i = todo.length - 1; i >= 0; i--) if (!sel.has(todo[i].id) && todo[i].subjectId === sj.id) { last = todo[i]; break; }
+    const cands = [];
+    if (last) cands.push([last, `L'ultima di ${sj.short} in coda`]);
+    if (prev && prev !== last) cands.push([prev, `La più vicina di ${sj.short} che viene prima`]);
+    for (const [a, why] of cands) {
+      if (isNoop(ids, { after: a.id })) continue;
+      add(`Subito dopo «${cut(taskTitle(a), 52)}»`, why, () => moveGroup(ids, { after: a.id }, `dopo «${cut(taskTitle(a), 40)}»`), 'primary', ICON.down);
+    }
+  }
+  add('Scegli il punto nella coda', 'Poi tocchi «Metti qui» dove vuoi', () => enterPlace(ids), '', ICON.stack);
+  if (!isNoop(ids, { top: true })) add('In cima alla coda', ids.length === 1 ? 'La fai per prima' : 'Le fai per prime', () => moveGroup(ids, { top: true }, 'in cima alla coda'), '', ICON.top);
+  if (!isNoop(ids, { bottom: true })) add('In fondo alla coda', 'Dopo tutte le altre materie', () => moveGroup(ids, { bottom: true }, 'in fondo alla coda'), '', ICON.bottom);
+  if (!fromSelect) {
+    A.push('-');
+    add(ids.length > 1 ? 'Scegli quali attività spostare' : 'Sposta anche altre attività', 'Le tocchi una per una nella coda', () => enterSelect(ids), 'ghost', ICON.check);
+  }
+  const sub = ids.length === 1 ? cut(taskTitle(list[0]), 90) : `${groupLabel(list)} · ${ids.length} attività, ${fmtHours(list.reduce((a, t) => a + (+t.duration || 0), 0))}`;
+  sheet({ kick: sj ? sj.name : 'Più materie', color: sj ? sj.color : '', title: ids.length === 1 ? 'Sposta l\'attività' : `Sposta ${ids.length} attività`, sub: esc(sub), actions: A });
+}
+function dropHTML(pos, id) {
+  return `<li class="q-drop"><button type="button" data-act="place" data-${pos}="${esc(id)}">${ICON.down}<span>Metti qui</span></button></li>`;
+}
+function modeHeadHTML() {
+  if (!ui.sel) return '';
+  if (ui.sel.mode === 'select') return '<div class="mode-head" role="status"><b>Scegli le attività da spostare</b><p>Tocca un\'attività per aggiungerla o toglierla, poi «Sposta…».</p></div>';
+  const n = ui.sel.ids.length;
+  return `<div class="mode-head" role="status"><b>Dove ${n === 1 ? 'la metti' : 'le metti'}?</b><p>Tocca «Metti qui» nel punto giusto. Con i filtri per materia trovi prima il punto.</p></div>`;
+}
+function selBarHTML() {
+  if (!ui.sel) return '';
+  const n = ui.sel.ids.length;
+  if (ui.sel.mode === 'select') return `<div class="selbar"><span class="sb-txt">${n ? `${n} ${n === 1 ? 'selezionata' : 'selezionate'}` : 'Nessuna selezionata'}</span><button type="button" class="btn" data-act="sel-cancel">Annulla</button><button type="button" class="btn primary" data-act="sel-move" ${n ? '' : 'disabled'}>Sposta…</button></div>`;
+  return `<div class="selbar"><span class="sb-txt">Sposti ${n === 1 ? '1 attività' : `${n} attività`}</span><button type="button" class="btn" data-act="sel-back">Indietro</button><button type="button" class="btn" data-act="sel-cancel">Annulla</button></div>`;
+}
+// Dove mettere le attività nuove: di solito subito dopo le altre della stessa materia.
+function insertTasks(st, list, pos, subjectId) {
+  if (pos === 'top') { st.tasks.unshift(...list); return 'top'; }
+  if (pos === 'subject') {
+    for (let i = st.tasks.length - 1; i >= 0; i--) {
+      if (st.tasks[i].status === 'todo' && st.tasks[i].subjectId === subjectId) { st.tasks.splice(i + 1, 0, ...list); return 'subject'; }
+    }
+  }
+  st.tasks.push(...list);
+  return 'bottom';
+}
+function placeMsg(where, subjectId, n) {
+  const sj = state.subjects.find(x => x.id === subjectId);
+  const what = n > 1 ? `${n} attività aggiunte` : 'Aggiunta';
+  return where === 'top' ? `${what} in cima alla coda` : where === 'subject' ? `${what} dopo le altre di ${sj ? sj.short : 'questa materia'}` : `${what} in fondo alla coda`;
+}
 function shortName(name) {
   const w = name.trim().split(/\s+/).filter(Boolean);
   if (w.length >= 2 && w.length <= 4) return w.map(x => x[0].toUpperCase()).join('');
@@ -1966,7 +2195,7 @@ function openTaskEditor(id) {
     <div class="field full"><span>Durata</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input name="duration" type="number" min="5" step="5" value="${v.duration}" style="width:100px" aria-label="Durata in minuti"><span class="muted">minuti</span><div class="chips">${[30, 45, 60, 90, 120].map(m => `<button type="button" class="chip" data-dur="${m}" aria-pressed="${m === +v.duration}">${fmtDur(m)}</button>`).join('')}</div></div>${ti && ti.used ? `<small>Già trascorsi in calendario: ${fmtDur(ti.used)}. Se la allunghi, il tempo in più viene pianificato da adesso.</small>` : ''}</div>
     <label class="field"><span>Non prima del</span><input name="notBefore" type="date" value="${v.notBefore || ''}"><small>Facoltativo, utile per i ripassi distanziati.</small></label>
     ${t ? `<label class="field"><span>Stato</span><select name="status"><option value="todo" ${v.status === 'todo' ? 'selected' : ''}>Da fare</option><option value="done" ${v.status === 'done' ? 'selected' : ''}>Completata</option><option value="cancelled" ${v.status === 'cancelled' ? 'selected' : ''}>Annullata</option></select></label>`
-      : '<label class="field"><span>Posizione in coda</span><select name="pos"><option value="bottom">In fondo</option><option value="top">In cima: la fai per prima</option></select></label>'}
+      : '<label class="field"><span>Posizione in coda</span><select name="pos"><option value="subject">Dopo le altre della stessa materia</option><option value="bottom">In fondo alla coda</option><option value="top">In cima: la fai per prima</option></select></label>'}
     <label class="field full"><span>Note</span><textarea name="note" rows="2">${esc(v.note || '')}</textarea></label>
   </form><p class="err" hidden></p>`;
   const foot = `${t ? `<button type="button" class="btn danger left" data-del>${ICON.trash} Elimina</button>` : ''}<button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn primary" data-save>${t ? 'Salva' : 'Aggiungi in coda'}</button>`;
@@ -1989,6 +2218,7 @@ function openTaskEditor(id) {
     if (!activity) return fail('Indica l\'attività, per esempio Lettura o Schema.');
     if (!(duration >= 5)) return fail('La durata deve essere di almeno 5 minuti.');
     d.close();
+    let where = null;
     mutate(s => {
       if (subjectId === '__new') {
         const ns = { id: uid('s'), name: newName, short: shortName(newName), color: nextColor(s), exam: null };
@@ -2004,9 +2234,10 @@ function openTaskEditor(id) {
         }
       } else {
         const nt = { id: uid('t'), subjectId, activity, content, duration, status: 'todo', notBefore, note, completedAt: null };
-        if (f.pos.value === 'top') s.tasks.unshift(nt); else s.tasks.push(nt);
+        where = insertTasks(s, [nt], f.pos.value, subjectId);
       }
-    }, t ? 'Attività aggiornata' : 'Attività aggiunta in coda');
+    }, t ? 'Attività aggiornata' : null);
+    if (!t) toast(placeMsg(where, subjectId, 1), true);
   });
   if (t) d.querySelector('[data-del]').addEventListener('click', () => {
     d.close();
@@ -2053,7 +2284,7 @@ function openBatch() {
     <label class="field full"><span>Contenuti, uno per riga</span><textarea name="lines" rows="5" placeholder="pp 1-12&#10;pp 13-25&#10;pp 26-40"></textarea></label>
     <div class="field full"><span>Per ogni contenuto, in quest'ordine</span><div class="phases" data-g="each">${phase('Lettura', 30, true)}${phase('Schema', 60, true)}${phase('Ripresa appunti', 30, false)}${phase('Esercizi', 60, false)}</div></div>
     <div class="field full"><span>Alla fine, una volta sola</span><div class="phases" data-g="end">${phase('Testing', 30, true)}${phase('Ripasso Leitner', 30, false)}</div></div>
-    <label class="field"><span>Posizione</span><select name="pos"><option value="bottom">In fondo alla coda</option><option value="top">In cima alla coda</option></select></label>
+    <label class="field"><span>Posizione</span><select name="pos"><option value="subject">Dopo le altre attività della materia</option><option value="bottom">In fondo alla coda</option><option value="top">In cima alla coda</option></select><small>Così una nuova lezione va subito dopo la precedente.</small></label>
   </div><div class="preview" aria-live="polite"></div>`;
   const d = modal({ title: 'Aggiungi un ciclo di attività', sub: 'Per ogni contenuto crea le fasi scelte, nell\'ordine, poi le fasi finali. Come nel tuo file: Lettura e Schema per ogni gruppo di pagine, Testing a fine capitolo.', html, wide: true,
     foot: '<button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn primary" data-save>Aggiungi in coda</button>' });
@@ -2078,13 +2309,16 @@ function openBatch() {
   d.querySelector('[data-save]').addEventListener('click', () => {
     const out = build();
     if (!out.length) { upd(); return; }
-    const subjectId = q('subjectId').value, top = q('pos').value === 'top';
+    const subjectId = q('subjectId').value, pos = q('pos').value;
     d.close();
     ui.quick.subjectId = subjectId;
+    let where = pos;
+    const group = uid('g');
     mutate(s => {
-      const nt = out.map(x => ({ id: uid('t'), subjectId, ...x, status: 'todo', notBefore: null, note: '', completedAt: null }));
-      if (top) s.tasks.unshift(...nt); else s.tasks.push(...nt);
-    }, `${out.length} attività aggiunte in coda`);
+      const nt = out.map(x => ({ id: uid('t'), subjectId, ...x, status: 'todo', notBefore: null, note: '', completedAt: null, group }));
+      where = insertTasks(s, nt, pos, subjectId);
+    }, null);
+    toast(placeMsg(where, subjectId, out.length), true);
   });
   q('prefix').focus();
 }
@@ -2302,6 +2536,7 @@ function toast(msg, withUndo) {
 
 // ---------- trascinamento nella coda ----------
 function startDrag(e, grip) {
+  if (ui.sel) return;
   const list = grip.closest('.queue'), row = grip.closest('.q-row');
   if (!list || !row) return;
   e.preventDefault();
@@ -2355,7 +2590,13 @@ function startDrag(e, grip) {
 
 // ---------- azioni ----------
 const ACT = {
-  tab: a => { ui.tab = a.dataset.tab; render(); window.scrollTo(0, 0); },
+  tab: a => { ui.tab = a.dataset.tab; ui.sel = null; render(); window.scrollTo(0, 0); },
+  'task-group': a => { const g = groupOf(a.dataset.task); openMoveSheet(g.length > 1 ? g : [a.dataset.task]); },
+  'sel-start': () => enterSelect([]),
+  'sel-cancel': () => { ui.sel = null; render(); },
+  'sel-back': () => { if (ui.sel) { const ids = ui.sel.ids; ui.sel = null; render(); openMoveSheet(ids, { fromSelect: true }); } },
+  'sel-move': () => { if (ui.sel && ui.sel.ids.length) openMoveSheet(ui.sel.ids, { fromSelect: true }); },
+  place: a => { if (ui.sel) moveGroup(ui.sel.ids, a.dataset.before ? { before: a.dataset.before } : { after: a.dataset.after }, 'nel punto scelto'); },
   undo: () => undo(),
   'intro-ok': () => { state.settings.introSeen = true; save(); render(); },
   'start-empty': () => { ui.tab = 'coda'; render(); window.scrollTo(0, 0); },
@@ -2421,6 +2662,7 @@ function bindEvents() {
     const a = e.target.closest('[data-act]');
     if (a) { const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); fn(a, e); } return; }
     const qr = e.target.closest('.q-row');
+    if (qr && ui.sel) { if (ui.sel.mode === 'select') toggleSel(qr.dataset.id); return; }
     if (qr && isNarrow() && !e.target.closest('[data-drag]')) { openTaskSheet(qr.dataset.id); return; }
     const itm = e.target.closest('.itm');
     if (itm) { openItemSheet(itm.dataset.task, itm.dataset.start); return; }
@@ -2459,13 +2701,16 @@ function bindEvents() {
     if (!(duration >= 5)) { toast('La durata deve essere di almeno 5 minuti', false); f.duration.focus(); return; }
     ui.quick = { subjectId, activity, duration };
     ui.focusQuick = true;
-    mutate(s => { s.tasks.push({ id: uid('t'), subjectId, activity, content, duration, status: 'todo', notBefore: null, note: '', completedAt: null }); }, 'Aggiunta in coda');
+    let where = 'subject';
+    mutate(s => { where = insertTasks(s, [{ id: uid('t'), subjectId, activity, content, duration, status: 'todo', notBefore: null, note: '', completedAt: null }], 'subject', subjectId); }, null);
+    toast(placeMsg(where, subjectId, 1), true);
   });
   document.addEventListener('keydown', e => {
     const inField = e.target.matches && e.target.matches('input, textarea, select');
     const dlg = document.querySelector('dialog[open]');
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !inField && !dlg) { e.preventDefault(); undo(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.itm, .blk, [role="button"][data-act]')) { e.preventDefault(); e.target.click(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.itm, .blk, [role="button"][data-act], .q-row[role="checkbox"]')) { e.preventDefault(); e.target.click(); return; }
+    if (e.key === 'Escape' && ui.sel && !dlg) { ui.sel = null; render(); return; }
     if (e.target.matches && e.target.matches('.q-grip')) {
       const dir = { ArrowUp: 'up', ArrowDown: 'down', Home: 'top', End: 'bottom' }[e.key];
       if (dir) { e.preventDefault(); const id = e.target.closest('.q-row').dataset.id; ui.refocusGrip = id; moveTask(id, dir); }

@@ -2584,7 +2584,7 @@ async function loadPrivateData(code) {
 }
 
 // ===== Aggiornamenti del piano =====
-// aggiornamenti.enc contiene pacchetti di attività. Un pacchetto si aggiunge una volta sola (state.applied)
+// aggiornamenti2.enc contiene pacchetti di attività. Un pacchetto si aggiunge una volta sola (state.applied)
 // e non tocca nulla di ciò che c'è già: materie, attività, blocchi passati e settimana tipo restano come sono.
 // Gli ID dei pacchetti sono in chiaro, così l'app sa se c'è qualcosa di nuovo anche prima di avere il codice.
 const upd = { box: null, pkgs: null, checking: false, lastCheck: 0 };
@@ -2665,7 +2665,8 @@ async function checkUpdates(manual = false) {
   upd.checking = true; upd.lastCheck = Date.now();
   let msg = '';
   try {
-    const res = await fetch(`aggiornamenti.enc?t=${Date.now()}`, { cache: 'no-store' });
+    // aggiornamenti.enc resta per la versione precedente dell'app, che sa solo aggiungere attività.
+    const res = await fetch(`aggiornamenti2.enc?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) { upd.box = null; upd.pkgs = null; msg = 'Non ci sono aggiornamenti'; }
     else {
       const box = await res.json();

@@ -1,5 +1,5 @@
 // Master plan PACR — service worker: works offline, updates the page when online.
-const VERSION = 'pacr-v4';
+const VERSION = 'pacr-v5';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon-32.png',
@@ -21,7 +21,10 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Dati cifrati e aggiornamenti del piano: sempre dalla rete, mai dalla cache.
+  if (url.pathname.endsWith('.enc')) return;
   // The page itself: network first so updates arrive, cached copy when offline.
   if (req.mode === 'navigate') {
     event.respondWith(

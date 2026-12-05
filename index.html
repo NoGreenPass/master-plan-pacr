@@ -259,6 +259,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 .proj li span { color: var(--ink-2); font-size: 14px; }
 .proj li .late { color: var(--danger); font-weight: 600; }
 .proj li .okm { color: var(--ok); }
+.proj.dl li span { display: block; }
+.rail h2 small .late, .dl-card header .late { color: var(--danger); font-weight: 600; }
+.dl-card { padding: 13px 12px 6px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); }
+.dl-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 10px; }
+.dl-card h3 { margin: 0; font: 700 21px/1 var(--font-c); }
+.dl-card header span { color: var(--ink-3); font-size: 13px; }
+.dl-card .proj { margin: 0 4px; }
+.dl-card .dl-more { margin: 0 4px 8px; }
 .empty { color: var(--ink-3); margin: 0; font-size: 14px; }
 
 /* ---------- pagine interne ---------- */
@@ -295,6 +303,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 .q-main .ct { color: var(--ink-2); }
 .q-main .tag { display: inline-block; font: 600 12px/1 var(--font); font-style: normal; padding: 3px 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); margin-left: 6px; }
 .q-main .note { display: block; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-main .tag.due { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.q-main .tag.due.late { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
 .q-main .sub-inline { display: none; font: 700 13px var(--font-c); color: color-mix(in srgb, var(--c) 72%, var(--ink)); margin-right: 6px; }
 .q-dur { font-weight: 600; white-space: nowrap; }
 .q-dur small { display: block; font-weight: 500; color: var(--ink-3); font-size: 12px; }
@@ -416,6 +426,20 @@ dialog.modal[open] { animation: pop .16s ease-out; }
 .install b { display: block; font: 700 19px/1.15 var(--font-c); }
 .install span { display: block; color: var(--ink-2); font-size: 14px; }
 .install-acts { grid-column: 1 / -1; display: flex; gap: 8px; }
+.upd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-2)); }
+.upd > div:first-child { flex: 1 1 300px; min-width: 0; }
+.upd b { display: block; font: 700 19px/1.15 var(--font-c); }
+.upd span { display: block; color: var(--ink-2); font-size: 14px; }
+.upd-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) { .upd-acts { flex: 1 1 100%; } .upd-acts .btn.primary { flex: 1; justify-content: center; } }
+.pkg + .pkg { margin-top: 14px; }
+.pkg h3 { margin: 0 0 4px; font-size: 20px; }
+.pkg p { margin: 0 0 8px; color: var(--ink-2); }
+.pkg ul { list-style: none; margin: 0; padding: 0; }
+.pkg li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.pkg li b { font-weight: 600; }
+.pkg li span { color: var(--ink-2); font-size: 14px; }
 .install-acts .btn.primary { flex: 1; justify-content: center; }
 
 /* ---------- avvisi ---------- */
@@ -814,7 +838,9 @@ function contTask(st) {
   return null;
 }
 
-// Riempimento greedy in ordine di coda, rispettando "non prima di" e il blocco minimo.
+// Riempimento greedy, rispettando "non prima di" e il blocco minimo. Tra le attività disponibili va per
+// prima quella con la scadenza più vicina; a parità di scadenza, e senza scadenza, conta l'ordine della coda.
+const dueTsOf = due => (due ? tsOf(addDays(due, 1), 0) : Infinity); // la scadenza vale fino a fine giornata
 function computePlan(st, fromTs, opts = {}) {
   const stopAt = opts.stopAt ?? Infinity;
   const cont = opts.cont ?? null;
@@ -823,7 +849,7 @@ function computePlan(st, fromTs, opts = {}) {
   const queue = [];
   for (const t of st.tasks) {
     const r = remainingOf(t, used);
-    if (r > 0) queue.push({ id: t.id, rem: r, rel: t.notBefore ? tsOf(t.notBefore, 0) : -Infinity });
+    if (r > 0) queue.push({ id: t.id, rem: r, rel: t.notBefore ? tsOf(t.notBefore, 0) : -Infinity, due: dueTsOf(t.due) });
   }
   const segs = [];
   if (!queue.length) return { segs, left: [], end: null };
@@ -842,9 +868,13 @@ function computePlan(st, fromTs, opts = {}) {
         let idx = -1, nextRel = Infinity;
         for (let i = 0; i < queue.length; i++) {
           const q = queue[i];
-          if (q.rem <= 0) continue;
-          if (q.rel <= t) { idx = i; break; }
-          if (q.rel < nextRel) nextRel = q.rel;
+          if (q.rem > 0 && q.rel <= t && (idx < 0 || q.due < queue[idx].due)) idx = i;
+        }
+        // Il blocco si interrompe solo quando diventa disponibile un'attività che passerebbe avanti.
+        for (let i = 0; i < queue.length; i++) {
+          const q = queue[i];
+          if (q.rem <= 0 || q.rel <= t || q.rel >= nextRel) continue;
+          if (idx < 0 || q.due < queue[idx].due || (q.due === queue[idx].due && i < idx)) nextRel = q.rel;
         }
         if (idx < 0) { if (nextRel < ib) { t = nextRel; continue; } break; }
         const q = queue[idx];
@@ -926,7 +956,7 @@ function seedState() {
     v: 1,
     settings: { minChunk: 30, theme: 'auto', zoom: 1, introSeen: false },
     subjects: [], tasks: [], template: [day(), day(), day(), day(), day(), day(), day()],
-    exceptions: [], cancels: [], frozen: [], cursor: null,
+    exceptions: [], cancels: [], frozen: [], cursor: null, applied: [],
   };
 }
 
@@ -1029,6 +1059,13 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 function cleanBlock(b) {
   return { id: String(b.id || uid('b')), start: clampMin(b.start, 0), end: clampMin(b.end, 0), type: TYPES[b.type] ? b.type : 'altro', label: String(b.label ?? '') };
 }
+function cleanTask(t) {
+  return {
+    id: String(t.id), subjectId: String(t.subjectId || ''), activity: String(t.activity || ''), content: String(t.content || ''),
+    duration: Math.max(0, Math.round(+t.duration || 0)), status: ['todo', 'done', 'cancelled'].includes(t.status) ? t.status : 'todo',
+    notBefore: isDate(t.notBefore) ? t.notBefore : null, due: isDate(t.due) ? t.due : null, note: String(t.note || ''), completedAt: t.completedAt ? +t.completedAt : null,
+    ...(t.group ? { group: String(t.group).slice(0, 40) } : {}) };
+}
 function sanitize(o) {
   if (!o || typeof o !== 'object') throw new Error('formato sconosciuto');
   if (!Array.isArray(o.tasks) || !Array.isArray(o.template) || o.template.length !== 7) throw new Error('mancano la coda o la settimana tipo');
@@ -1039,11 +1076,7 @@ function sanitize(o) {
     subjects: (Array.isArray(o.subjects) ? o.subjects : []).filter(s => s && s.id && s.name).map(s => ({
       id: String(s.id), name: String(s.name), short: String(s.short || s.name).slice(0, 12),
       color: /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#5F6B85', exam: isDate(s.exam) ? s.exam : null })),
-    tasks: o.tasks.filter(t => t && t.id).map(t => ({
-      id: String(t.id), subjectId: String(t.subjectId || ''), activity: String(t.activity || ''), content: String(t.content || ''),
-      duration: Math.max(0, Math.round(+t.duration || 0)), status: ['todo', 'done', 'cancelled'].includes(t.status) ? t.status : 'todo',
-      notBefore: isDate(t.notBefore) ? t.notBefore : null, note: String(t.note || ''), completedAt: t.completedAt ? +t.completedAt : null,
-      ...(t.group ? { group: String(t.group).slice(0, 40) } : {}) })),
+    tasks: o.tasks.filter(t => t && t.id).map(cleanTask),
     template: o.template.map(d => ({ start: clampMin(d && d.start, 480), end: clampMin(d && d.end, 1440),
       blocks: (d && Array.isArray(d.blocks) ? d.blocks : []).filter(b => b).map(cleanBlock) })),
     exceptions: (Array.isArray(o.exceptions) ? o.exceptions : []).filter(e => e && isDate(e.date)).map(e => ({ ...cleanBlock(e), date: e.date })),
@@ -1052,6 +1085,7 @@ function sanitize(o) {
       id: String(f.id || uid('f')), taskId: String(f.taskId), start: +f.start, end: +f.end,
       st: ['planned', 'done', 'skipped'].includes(f.st) ? f.st : 'planned', snap: f.snap || null })),
     cursor: o.cursor != null && Number.isFinite(+o.cursor) ? +o.cursor : null,
+    applied: (Array.isArray(o.applied) ? o.applied : []).filter(a => a && a.id).map(a => ({ id: String(a.id), title: String(a.title || ''), at: +a.at || 0, n: +a.n || 0 })).slice(-100),
   };
 }
 function load() {
@@ -1129,9 +1163,31 @@ function buildModel() {
   }
   const used = usedMinutes(state);
   const tinfo = new Map();
-  for (const t of state.tasks) tinfo.set(t.id, { used: used.get(t.id) || 0, rem: remainingOf(t, used), items: [], left: 0 });
+  for (const t of state.tasks) tinfo.set(t.id, { used: used.get(t.id) || 0, rem: remainingOf(t, used), items: [], left: 0, endTs: null, over: 0, late: false });
   for (const it of items) { const ti = tinfo.get(it.taskId); if (ti) ti.items.push(it); }
   for (const l of plan.left) { const ti = tinfo.get(l.id); if (ti) ti.left = l.rem; }
+  // Scadenze: quando finisce ogni attività e quanto del suo tempo cade dopo la scadenza.
+  for (const sg of plan.segs) {
+    const ti = tinfo.get(sg.taskId), t = taskById.get(sg.taskId);
+    if (!ti || !t) continue;
+    if (!ti.endTs || sg.end > ti.endTs) ti.endTs = sg.end;
+    const d = dueTsOf(t.due);
+    if (sg.end > d) ti.over += (sg.end - Math.max(sg.start, d)) / MIN;
+  }
+  const dlMap = new Map();
+  for (const t of state.tasks) {
+    if (t.status !== 'todo' || !t.due) continue;
+    const ti = tinfo.get(t.id);
+    ti.over = Math.round(ti.over + ti.left);
+    ti.late = ti.over > 0;
+    if (!ti.rem) continue;
+    const k = `${t.due}|${t.subjectId}|${t.group || ''}`;
+    if (!dlMap.has(k)) dlMap.set(k, { due: t.due, subjectId: t.subjectId, group: t.group || '', tasks: [], rem: 0, over: 0, endTs: null });
+    const g = dlMap.get(k);
+    g.tasks.push(t); g.rem += ti.rem; g.over += ti.over;
+    if (ti.endTs && (!g.endTs || ti.endTs > g.endTs)) g.endTs = ti.endTs;
+  }
+  const deadlines = [...dlMap.values()].sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
   const subj = new Map(state.subjects.map(s => [s.id, { rem: 0, end: null, left: 0, count: 0 }]));
   let remTot = 0, todoActive = 0;
   for (const t of state.tasks) {
@@ -1145,7 +1201,7 @@ function buildModel() {
     const t = taskById.get(s.taskId), si = t && subj.get(t.subjectId);
     if (si && (!si.end || s.end > si.end)) si.end = s.end;
   }
-  return { nowF, plan, items, tinfo, subj, taskById, subjById, remTot, todoActive };
+  return { nowF, plan, items, tinfo, subj, taskById, subjById, remTot, todoActive, deadlines };
 }
 const studyMin = (M, ds) => M.items.filter(i => i.date === ds && i.status !== 'skipped').reduce((a, i) => a + (i.end - i.start) / MIN, 0);
 const freeMinutes = ds => freeOf(dayLayout(state, ds)).reduce((a, [x, y]) => a + y - x, 0);
@@ -1233,11 +1289,11 @@ function renderPianoPhone(M) {
   const ds = ui.day, td = todayStr();
   const view = state.settings.dayView === 'grid' ? 'grid' : 'agenda';
   const body = view === 'grid' ? `${calendarHTML(M, [ds])}${legendHTML()}` : agendaHTML(M, ds);
-  $('#view-piano').innerHTML = `${installHTML()}${storageBanner()}${state.settings.introSeen ? '' : introHTML(M)}
+  $('#view-piano').innerHTML = `${installHTML()}${storageBanner()}${updBannerHTML()}${state.settings.introSeen ? '' : introHTML(M)}
     <div class="ph">
       ${phoneWeekHTML(M)}
       ${phoneDayHeadHTML(M, ds, view)}
-      ${ds === td ? nowCardHTML(M) + pendingCardHTML(M) : ''}
+      ${ds === td ? nowCardHTML(M) + pendingCardHTML(M) + phoneDeadlinesHTML(M) : ''}
       <div class="ph-day" id="dayswipe">${body}</div>
       ${phoneProjectionHTML(M)}
     </div>`;
@@ -1360,7 +1416,7 @@ function weekSummaryHTML(M) {
   let s1;
   if (!M.remTot) s1 = 'La coda è vuota: aggiungi le prossime attività nella scheda <b>Coda</b>.';
   else if (!M.plan.end) s1 = `<span class="warn">In coda ci sono ${fmtHours(M.remTot)}, ma la settimana tipo non ha spazi liberi per lo studio.</span>`;
-  else s1 = `In coda <b>${fmtHours(M.remTot)}</b> di studio in ${M.todoActive} attività: finisci <b>${fmtWhen(M.plan.end, true)}</b>.${nLeft ? ` <span class="warn">${nLeft} ${nLeft === 1 ? 'attività non trova' : 'attività non trovano'} spazio.</span>` : ''}`;
+  else s1 = `In coda <b>${fmtHours(M.remTot)}</b> di studio in ${M.todoActive} attività: finisci <b>${fmtWhen(M.plan.end, true)}</b>.${nLeft ? ` <span class="warn">${nLeft} ${nLeft === 1 ? 'attività non trova' : 'attività non trovano'} spazio.</span>` : ''}${lateWarn(M)}`;
   const thisWeek = ws === mondayOf(todayStr());
   return `${s1}<br>${thisWeek ? 'Questa settimana' : 'In questa settimana'}: ${fmtHours(planned)} di studio su ${fmtHours(avail)} disponibili${done ? `, ${fmtHours(done)} già confermate` : ''}.`;
 }
@@ -1445,10 +1501,10 @@ function openTaskSheet(id) {
   if (i >= 0 && i < order.length - 1) add('Rimandala in fondo', 'Spostala in fondo alla coda', () => moveTask(t.id, 'bottom'), '', ICON.bottom);
   add('Mi serviranno altri 30 minuti', 'Allunga l\'attività', () => changeDuration(t.id, 30), '', ICON.plus);
   A.push('-');
-  add('Modifica attività', 'Durata, contenuto, note, «non prima del»', () => openTaskEditor(t.id), 'ghost', ICON.edit);
+  add('Modifica attività', 'Durata, contenuto, scadenza, note, «non prima del»', () => openTaskEditor(t.id), 'ghost', ICON.edit);
   const when = whenText(t, M);
   sheet({ kick: sj ? sj.name : 'Materia eliminata', color: sj ? sj.color : '', title: `${t.activity}${t.content ? ' ' + t.content : ''}`,
-    sub: esc(`${i >= 0 ? `N. ${i + 1} in coda · ` : ''}${fmtDur(t.duration)}${ti && ti.used ? `, restano ${fmtDur(ti.rem)}` : ''}${when ? ` · ${when}` : ''}`), actions: A });
+    sub: esc(`${i >= 0 ? `N. ${i + 1} in coda · ` : ''}${fmtDur(t.duration)}${ti && ti.used ? `, restano ${fmtDur(ti.rem)}` : ''}${when ? ` · ${when}` : ''}${t.due ? ` · ${t.status === 'todo' && ti && ti.late ? 'non ci sta entro' : 'entro'} ${fmtDayShort(t.due)}` : ''}`), actions: A });
 }
 const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* non supportato */ } };
 
@@ -1458,10 +1514,10 @@ function renderPiano(M) {
   const narrow = false;
   if (mondayOf(ui.day) !== ui.week) ui.day = addDays(ui.week, weekday(ui.day));
   const days = narrow ? [ui.day] : Array.from({ length: 7 }, (_, i) => addDays(ui.week, i));
-  $('#view-piano').innerHTML = `${installHTML()}${storageBanner()}${state.settings.introSeen ? '' : introHTML(M)}
+  $('#view-piano').innerHTML = `${installHTML()}${storageBanner()}${updBannerHTML()}${state.settings.introSeen ? '' : introHTML(M)}
     <div class="piano">
       <div class="piano-main">${weekHeadHTML(M)}${narrow ? dayStripHTML(M) : ''}${calendarHTML(M, days)}${legendHTML()}</div>
-      <aside class="rail" aria-label="Riepilogo">${todayHTML(M)}${pendingHTML(M)}${projectionHTML(M)}</aside>
+      <aside class="rail" aria-label="Riepilogo">${todayHTML(M)}${pendingHTML(M)}${deadlinesHTML(M)}${projectionHTML(M)}</aside>
     </div>`;
 }
 function introHTML(M) {
@@ -1480,6 +1536,7 @@ function introHTML(M) {
       <li><b>La coda si pianifica da adesso in avanti</b>, nell'ordine della lista, negli spazi liberi della settimana tipo.</li>
       <li><b>Il passato non si sposta più.</b> A fine giornata segna i blocchi trascorsi come svolti o non svolti.</li>
       <li><b>Solo «non svolto» e «salta» spingono il resto in avanti.</b> Se finisci prima, le attività successive anticipano, ma mai in un orario già passato.</li>
+      <li><b>Le scadenze passano avanti.</b> Un'attività con scadenza viene pianificata prima delle altre; se non ci sta, il piano te lo dice.</li>
     </ul></div>
     <button class="btn" data-act="intro-ok">Ho capito</button></div>`;
 }
@@ -1497,7 +1554,7 @@ function weekHeadHTML(M) {
   const nLeft = M.plan.left.length;
   if (!M.remTot) s1 = 'La coda è vuota: aggiungi le prossime attività nella scheda <b>Coda</b>.';
   else if (!M.plan.end) s1 = `<span class="warn">In coda ci sono ${fmtHours(M.remTot)}, ma la settimana tipo non ha spazi liberi per lo studio.</span>`;
-  else s1 = `In coda <b>${fmtHours(M.remTot)}</b> di studio in ${M.todoActive} ${M.todoActive === 1 ? 'attività' : 'attività'}: finisci <b>${fmtWhen(M.plan.end, true)}</b>.${nLeft ? ` <span class="warn">${nLeft} ${nLeft === 1 ? 'attività non trova' : 'attività non trovano'} spazio.</span>` : ''}`;
+  else s1 = `In coda <b>${fmtHours(M.remTot)}</b> di studio in ${M.todoActive} ${M.todoActive === 1 ? 'attività' : 'attività'}: finisci <b>${fmtWhen(M.plan.end, true)}</b>.${nLeft ? ` <span class="warn">${nLeft} ${nLeft === 1 ? 'attività non trova' : 'attività non trovano'} spazio.</span>` : ''}${lateWarn(M)}`;
   const thisWeek = ws === mondayOf(todayStr());
   const s2 = `${thisWeek ? 'Questa settimana' : 'In questa settimana'}: ${fmtHours(planned)} di studio su ${fmtHours(avail)} disponibili${done ? `, ${fmtHours(done)} già confermate` : ''}.`;
   const z = state.settings.zoom || 1;
@@ -1629,6 +1686,41 @@ function pendingHTML(M) {
     <ul class="alist">${list.slice(0, 12).map(it => agendaItemHTML(it, true)).join('')}</ul>${list.length > 12 ? `<p class="empty">e altri ${list.length - 12}.</p>` : ''}
     <div class="bulk"><button class="btn sm" data-act="bulk-done">${ICON.check} Tutti svolti</button><button class="btn sm" data-act="bulk-skip">${ICON.x} Tutti non svolti</button></div></section>`;
 }
+// ===== Scadenze =====
+function deadlineName(g, M) {
+  if (g.group) return g.group;
+  const s = M.subjById.get(g.subjectId);
+  return s ? s.name : 'Materia eliminata';
+}
+function dueWhen(ds) {
+  const td = todayStr();
+  if (ds < td) return ds === addDays(td, -1) ? 'Scaduta ieri' : `Scaduta ${fmtDayShort(ds)}`;
+  return ds === td ? 'Entro oggi' : ds === addDays(td, 1) ? 'Entro domani' : `Entro ${fmtDayShort(ds)}`;
+}
+function deadlineStatus(g) {
+  if (g.over > 0) return `<span class="late">Non ci sta: mancano ${fmtHours(g.over)}</span>`;
+  if (!g.endTs) return '';
+  const m = daysBetween(dstr(new Date(g.endTs)), g.due);
+  return `<span class="okm">In tempo: fine ${fmtWhen(g.endTs)}${m > 0 ? `, ${m} ${m === 1 ? 'giorno' : 'giorni'} di margine` : ''}</span>`;
+}
+function deadlineListHTML(M, max = Infinity) {
+  return `<ul class="proj dl">${M.deadlines.slice(0, max).map(g => {
+    const s = M.subjById.get(g.subjectId), n = g.tasks.length;
+    return `<li style="--c:${s ? s.color : '#7C88A2'}"><b>${esc(deadlineName(g, M))}</b><span>${dueWhen(g.due)} · ${n} ${n === 1 ? 'attività' : 'attività'}, ${fmtHours(g.rem)}</span><span>${deadlineStatus(g)}</span></li>`;
+  }).join('')}</ul>`;
+}
+const lateDeadlines = M => M.deadlines.filter(g => g.over > 0).length;
+const lateSummary = n => (n ? `<span class="late">${n} ${n === 1 ? 'non ci sta' : 'non ci stanno'}</span>` : 'tutte in tempo');
+function deadlinesHTML(M) {
+  if (!M.deadlines.length) return '';
+  return `<section><h2>Scadenze <small>${lateSummary(lateDeadlines(M))}</small></h2>${deadlineListHTML(M)}</section>`;
+}
+function phoneDeadlinesHTML(M) {
+  if (!M.deadlines.length) return '';
+  const n = M.deadlines.length, max = ui.dlAll ? n : 4;
+  return `<section class="dl-card" aria-label="Scadenze"><header><h3>Scadenze</h3><span>${lateSummary(lateDeadlines(M))}</span></header>${deadlineListHTML(M, max)}${n > 4 ? `<button class="btn sm ghost dl-more" data-act="dl-all">${ui.dlAll ? 'Mostra solo le prossime' : `Mostra tutte (${n})`}</button>` : ''}</section>`;
+}
+const lateWarn = M => { const n = lateDeadlines(M); return n ? ` <span class="warn">${n} ${n === 1 ? 'scadenza non ci sta' : 'scadenze non ci stanno'}.</span>` : ''; };
 function examLine(s, si) {
   if (!s.exam) return '';
   if (!si.rem) return `<br><span>Esame ${fmtDayShort(s.exam)}</span>`;
@@ -1673,7 +1765,7 @@ function qRowHTML(t, n, M, total) {
     <span class="q-check" aria-hidden="true">${ICON.check}</span>
     <span class="q-n">${n}</span>
     <span class="q-subj" title="${esc(s ? s.name : '')}">${esc(s ? s.short : '—')}</span>
-    <span class="q-main"><span class="sub-inline">${esc(s ? s.short : '')}</span><b>${esc(t.activity)}</b> <span class="ct">${esc(t.content)}</span>${t.notBefore ? `<em class="tag">dal ${fmtDayShort(t.notBefore)}</em>` : ''}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</span>
+    <span class="q-main"><span class="sub-inline">${esc(s ? s.short : '')}</span><b>${esc(t.activity)}</b> <span class="ct">${esc(t.content)}</span>${t.notBefore ? `<em class="tag">dal ${fmtDayShort(t.notBefore)}</em>` : ''}${t.due ? `<em class="tag due${ti.late ? ' late' : ''}">${ti.late ? 'non ci sta, ' : ''}entro ${fmtDayShort(t.due)}</em>` : ''}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</span>
     <span class="q-dur">${fmtDur(t.duration)}${ti.used ? `<span class="bar"><i style="width:${pct.toFixed(0)}%"></i></span>${ti.rem ? `<small>restano ${fmtDur(ti.rem)}</small>` : ''}` : ''}</span>
     <span class="q-when">${whenText(t, M)}</span>
     <span class="pill ${stt.key}">${stt.label}</span>
@@ -1714,8 +1806,8 @@ function renderCoda(M) {
     listHTML = `<ol class="queue${ui.sel ? (placing ? ' placing' : ' selecting') : ''}" id="queue">${rows}</ol>${visQ.length > shown.length ? `<button class="btn more-btn" data-act="q-more">Mostra altre ${visQ.length - shown.length}</button>` : ''}`;
   } else if (placing) listHTML = '<div class="empty-q">Qui non ci sono altre attività: scegli un\'altra materia nei filtri qui sopra.</div>';
   else listHTML = `<div class="empty-q">${todo.length ? 'Nessuna attività per questa materia.' : state.subjects.length ? 'La coda è vuota. Aggiungi la prossima attività qui sopra, oppure un intero ciclo (lettura, schema, testing…) con «Aggiungi un ciclo di attività».' : 'Crea prima una materia, poi aggiungi le attività.'}</div>`;
-  $('#view-coda').innerHTML = `<div class="page-head"><div><h1>Coda PACR</h1><p>Le attività vengono messe in calendario nell'ordine della lista, negli spazi liberi da adesso in avanti. Trascina dalla maniglia per riordinare.</p></div></div>
-    ${storageBanner()}
+  $('#view-coda').innerHTML = `<div class="page-head"><div><h1>Coda PACR</h1><p>Le attività vengono messe in calendario nell'ordine della lista, negli spazi liberi da adesso in avanti; quelle con una scadenza passano avanti, prima la più vicina. Trascina dalla maniglia per riordinare.</p></div></div>
+    ${storageBanner()}${updBannerHTML()}
     <div class="subjects">${subjCards}<button class="subj add" data-act="subj-new">${ICON.plus} Nuova materia</button></div>
     ${quick}
     ${chips}
@@ -1862,13 +1954,14 @@ function addTplBlock(wd) {
 // ===== Dati =====
 function renderDati() {
   const last = state.settings.lastBackup;
-  $('#view-dati').innerHTML = `<div class="page-head"><div><h1>Dati</h1><p>Backup, esportazione per Excel e impostazioni della pianificazione.</p></div></div>
-    ${storageBanner()}
+  $('#view-dati').innerHTML = `<div class="page-head"><div><h1>Dati</h1><p>Backup, aggiornamenti del piano, esportazione per Excel e impostazioni della pianificazione.</p></div></div>
+    ${storageBanner()}${updBannerHTML()}
     <section class="panel"><h2>Backup</h2>
       <p>Tutto è salvato su questo dispositivo, dentro l'app: niente passa da un server. Se elimini l'app o cambi telefono non ritrovi il piano, quindi scarica un backup ogni tanto. ${last ? `Ultimo backup: ${fmtWhen(last)}.` : 'Non hai ancora fatto un backup.'}</p>
       <div class="row"><button class="btn primary" data-act="backup-save">${ICON.download} Scarica backup</button><button class="btn" data-act="backup-copy">${ICON.copy} Copia negli appunti</button></div>
       <div class="row"><label class="btn">${ICON.upload} Importa da file<input type="file" data-change="import-file" hidden></label>${hasEnc ? '<button class="btn" data-act="code-import">Carica con codice</button>' : ''}<button class="btn" data-act="backup-paste">Incolla un backup</button></div>
     </section>
+    ${updPanelHTML()}
     <section class="panel"><h2>Esporta per Excel</h2><p>File CSV con separatore punto e virgola: si apre direttamente in Excel.</p>
       <div class="row"><button class="btn" data-act="csv-plan">${ICON.download} Calendario dei blocchi di studio</button><button class="btn" data-act="csv-queue">${ICON.download} Coda delle attività</button></div></section>
     <section class="panel"><h2>Pianificazione</h2>
@@ -2186,7 +2279,7 @@ function nextColor(s = state) {
 function openTaskEditor(id) {
   const t = id ? state.tasks.find(x => x.id === id) : null;
   const M = buildModel(), ti = t ? M.tinfo.get(t.id) : null;
-  const v = t ? { ...t } : { subjectId: ui.quick.subjectId || (state.subjects[0] ? state.subjects[0].id : ''), activity: ui.quick.activity || 'Lettura', content: '', duration: ui.quick.duration || 60, notBefore: null, note: '', status: 'todo' };
+  const v = t ? { ...t } : { subjectId: ui.quick.subjectId || (state.subjects[0] ? state.subjects[0].id : ''), activity: ui.quick.activity || 'Lettura', content: '', duration: ui.quick.duration || 60, notBefore: null, due: null, note: '', status: 'todo' };
   const html = `<form class="form" novalidate>
     <label class="field"><span>Materia</span><select name="subjectId">${state.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === v.subjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}<option value="__new" ${state.subjects.length ? '' : 'selected'}>Nuova materia…</option></select></label>
     <label class="field" data-newsub ${state.subjects.length ? 'hidden' : ''}><span>Nome della nuova materia</span><input name="newSubject" placeholder="es. Bioinformatics"></label>
@@ -2194,6 +2287,7 @@ function openTaskEditor(id) {
     <label class="field full"><span>Contenuto</span><input name="content" value="${esc(v.content)}" placeholder="es. 2NGS.02 pp 4-18, cap. 3, lezione 5"></label>
     <div class="field full"><span>Durata</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input name="duration" type="number" min="5" step="5" value="${v.duration}" style="width:100px" aria-label="Durata in minuti"><span class="muted">minuti</span><div class="chips">${[30, 45, 60, 90, 120].map(m => `<button type="button" class="chip" data-dur="${m}" aria-pressed="${m === +v.duration}">${fmtDur(m)}</button>`).join('')}</div></div>${ti && ti.used ? `<small>Già trascorsi in calendario: ${fmtDur(ti.used)}. Se la allunghi, il tempo in più viene pianificato da adesso.</small>` : ''}</div>
     <label class="field"><span>Non prima del</span><input name="notBefore" type="date" value="${v.notBefore || ''}"><small>Facoltativo, utile per i ripassi distanziati.</small></label>
+    <label class="field"><span>Scadenza</span><input name="due" type="date" value="${v.due || ''}"><small>Facoltativa: le attività con scadenza passano avanti, prima la più vicina.</small></label>
     ${t ? `<label class="field"><span>Stato</span><select name="status"><option value="todo" ${v.status === 'todo' ? 'selected' : ''}>Da fare</option><option value="done" ${v.status === 'done' ? 'selected' : ''}>Completata</option><option value="cancelled" ${v.status === 'cancelled' ? 'selected' : ''}>Annullata</option></select></label>`
       : '<label class="field"><span>Posizione in coda</span><select name="pos"><option value="subject">Dopo le altre della stessa materia</option><option value="bottom">In fondo alla coda</option><option value="top">In cima: la fai per prima</option></select></label>'}
     <label class="field full"><span>Note</span><textarea name="note" rows="2">${esc(v.note || '')}</textarea></label>
@@ -2213,8 +2307,9 @@ function openTaskEditor(id) {
   d.querySelector('[data-save]').addEventListener('click', () => {
     let subjectId = f.subjectId.value;
     const newName = f.newSubject.value.trim(), activity = f.activity.value.trim(), content = f.content.value.trim();
-    const duration = Math.round(+f.duration.value), notBefore = f.notBefore.value || null, note = f.note.value.trim();
+    const duration = Math.round(+f.duration.value), notBefore = f.notBefore.value || null, due = f.due.value || null, note = f.note.value.trim();
     if (subjectId === '__new' && !newName) return fail('Scrivi il nome della nuova materia.');
+    if (due && notBefore && due < notBefore) return fail('La scadenza viene prima del «non prima del»: controlla le due date.');
     if (!activity) return fail('Indica l\'attività, per esempio Lettura o Schema.');
     if (!(duration >= 5)) return fail('La durata deve essere di almeno 5 minuti.');
     d.close();
@@ -2226,14 +2321,14 @@ function openTaskEditor(id) {
       }
       if (t) {
         const x = s.tasks.find(y => y.id === t.id);
-        Object.assign(x, { subjectId, activity, content, duration, notBefore, note });
+        Object.assign(x, { subjectId, activity, content, duration, notBefore, due, note });
         const nst = f.status.value;
         if (nst !== x.status) {
           x.status = nst; x.completedAt = nst === 'done' ? Date.now() : null;
           if (nst === 'done') for (const fz of s.frozen) if (fz.taskId === x.id && fz.st === 'planned') fz.st = 'done';
         }
       } else {
-        const nt = { id: uid('t'), subjectId, activity, content, duration, status: 'todo', notBefore, note, completedAt: null };
+        const nt = { id: uid('t'), subjectId, activity, content, duration, status: 'todo', notBefore, due, note, completedAt: null };
         where = insertTasks(s, [nt], f.pos.value, subjectId);
       }
     }, t ? 'Attività aggiornata' : null);
@@ -2285,6 +2380,7 @@ function openBatch() {
     <div class="field full"><span>Per ogni contenuto, in quest'ordine</span><div class="phases" data-g="each">${phase('Lettura', 30, true)}${phase('Schema', 60, true)}${phase('Ripresa appunti', 30, false)}${phase('Esercizi', 60, false)}</div></div>
     <div class="field full"><span>Alla fine, una volta sola</span><div class="phases" data-g="end">${phase('Testing', 30, true)}${phase('Ripasso Leitner', 30, false)}</div></div>
     <label class="field"><span>Posizione</span><select name="pos"><option value="subject">Dopo le altre attività della materia</option><option value="bottom">In fondo alla coda</option><option value="top">In cima alla coda</option></select><small>Così una nuova lezione va subito dopo la precedente.</small></label>
+    <label class="field"><span>Scadenza</span><input name="due" type="date"><small>Facoltativa, per tutto il ciclo: passa avanti alle attività senza scadenza.</small></label>
   </div><div class="preview" aria-live="polite"></div>`;
   const d = modal({ title: 'Aggiungi un ciclo di attività', sub: 'Per ogni contenuto crea le fasi scelte, nell\'ordine, poi le fasi finali. Come nel tuo file: Lettura e Schema per ogni gruppo di pagine, Testing a fine capitolo.', html, wide: true,
     foot: '<button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn primary" data-save>Aggiungi in coda</button>' });
@@ -2309,13 +2405,13 @@ function openBatch() {
   d.querySelector('[data-save]').addEventListener('click', () => {
     const out = build();
     if (!out.length) { upd(); return; }
-    const subjectId = q('subjectId').value, pos = q('pos').value;
+    const subjectId = q('subjectId').value, pos = q('pos').value, due = q('due').value || null;
     d.close();
     ui.quick.subjectId = subjectId;
     let where = pos;
     const group = uid('g');
     mutate(s => {
-      const nt = out.map(x => ({ id: uid('t'), subjectId, ...x, status: 'todo', notBefore: null, note: '', completedAt: null, group }));
+      const nt = out.map(x => ({ id: uid('t'), subjectId, ...x, status: 'todo', notBefore: null, due, note: '', completedAt: null, group }));
       where = insertTasks(s, nt, pos, subjectId);
     }, null);
     toast(placeMsg(where, subjectId, out.length), true);
@@ -2462,20 +2558,148 @@ function importText(txt) {
     body: `Il backup contiene ${ns.subjects.length} materie e ${ns.tasks.length} attività. I dati attuali vengono sostituiti; subito dopo puoi ancora annullare.`,
     fn: apply });
 }
-// Dati personali cifrati: dati.enc è leggibile solo con il codice (PBKDF2-SHA256 → AES-GCM).
-async function loadPrivateData(code) {
-  const norm = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  if (!norm) throw new Error('code');
-  let res;
-  try { res = await fetch('dati.enc', { cache: 'no-store' }); } catch (e) { throw new Error('offline'); }
-  if (!res.ok) throw new Error('missing');
-  const box = await res.json();
+// Dati personali cifrati: dati.enc e aggiornamenti.enc si leggono solo con il codice (PBKDF2-SHA256 → AES-GCM).
+const CODE_KEY = 'pacr-code';
+const normCode = c => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const savedCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
+const rememberCode = c => { try { if (c) localStorage.setItem(CODE_KEY, normCode(c)); else localStorage.removeItem(CODE_KEY); } catch (e) { /* ok */ } };
+async function openBox(box, code) {
+  const norm = normCode(code);
+  if (!norm || !box || !box.data) throw new Error('code');
   const b64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: box.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   let plain;
   try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data)); } catch (e) { throw new Error('code'); }
   return new TextDecoder().decode(plain);
+}
+async function loadPrivateData(code) {
+  if (!normCode(code)) throw new Error('code');
+  let res;
+  try { res = await fetch('dati.enc', { cache: 'no-store' }); } catch (e) { throw new Error('offline'); }
+  if (!res.ok) throw new Error('missing');
+  const txt = await openBox(await res.json(), code);
+  rememberCode(code);
+  return txt;
+}
+
+// ===== Aggiornamenti del piano =====
+// aggiornamenti.enc contiene pacchetti di attività. Un pacchetto si aggiunge una volta sola (state.applied)
+// e non tocca nulla di ciò che c'è già: materie, attività, blocchi passati e settimana tipo restano come sono.
+// Gli ID dei pacchetti sono in chiaro, così l'app sa se c'è qualcosa di nuovo anche prima di avere il codice.
+const upd = { box: null, pkgs: null, checking: false, lastCheck: 0 };
+const isApplied = id => state.applied.some(a => a.id === id);
+const pendingPkgs = () => (upd.pkgs || []).filter(p => !isApplied(p.id));
+// Once the packages are open, they decide; before that, the IDs in clear say whether to ask for the code.
+const pendingIds = () => (upd.pkgs ? pendingPkgs().map(p => p.id) : (upd.box && Array.isArray(upd.box.ids) ? upd.box.ids.map(String) : []).filter(id => !isApplied(id)));
+function parsePkgs(txt) {
+  const o = JSON.parse(txt);
+  return (Array.isArray(o.packages) ? o.packages : []).filter(p => p && p.id).map(p => ({
+    id: String(p.id), title: String(p.title || 'Aggiornamento'), note: String(p.note || ''), position: p.position === 'bottom' ? 'bottom' : 'top',
+    subjects: (Array.isArray(p.subjects) ? p.subjects : []).filter(x => x && x.id && x.name),
+    tasks: (Array.isArray(p.tasks) ? p.tasks : []).filter(t => t && t.id && t.subjectId).map(cleanTask),
+  }));
+}
+async function checkUpdates(manual = false) {
+  if (upd.checking) return;
+  upd.checking = true; upd.lastCheck = Date.now();
+  let msg = '';
+  try {
+    const res = await fetch(`aggiornamenti.enc?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) { upd.box = null; upd.pkgs = null; msg = 'Non ci sono aggiornamenti'; }
+    else {
+      const box = await res.json();
+      if (!upd.box || upd.box.data !== box.data) upd.pkgs = null;
+      upd.box = box;
+      const code = savedCode();
+      if (!upd.pkgs && code && pendingIds().length) { try { upd.pkgs = parsePkgs(await openBox(box, code)); } catch (e) { upd.pkgs = null; } }
+      if (!pendingIds().length) msg = 'Il piano è già aggiornato';
+    }
+  } catch (e) { msg = 'Serve la connessione per controllare gli aggiornamenti'; }
+  upd.checking = false;
+  if (manual && msg) toast(msg, false);
+  if (!dragging && !document.querySelector('dialog[open]')) render();
+}
+function newTasksOf(p) { const have = new Set(state.tasks.map(t => t.id)); return p.tasks.filter(t => !have.has(t.id)); }
+function updBannerHTML() {
+  if (!pendingIds().length) return '';
+  const pk = pendingPkgs();
+  if (!pk.length) {
+    return `<div class="upd"><div><b>C'è un aggiornamento per il tuo piano</b><span>Si apre con il tuo codice, lo stesso dei dati cifrati: su questo dispositivo basta scriverlo una volta.</span></div><div class="upd-acts"><button class="btn primary" data-act="upd-code">Apri con il codice</button></div></div>`;
+  }
+  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0);
+  return `<div class="upd"><div><b>Aggiornamento del piano</b><span>${esc(pk.map(p => p.title).join(' · '))}: ${n} ${n === 1 ? 'attività' : 'attività'} da aggiungere. Quello che hai già non cambia.</span></div><div class="upd-acts"><button class="btn primary" data-act="upd-apply">Aggiungi al piano</button><button class="btn ghost" data-act="upd-show">Dettagli</button></div></div>`;
+}
+function pkgSummaryHTML(p) {
+  const fresh = newTasksOf(p), by = new Map();
+  for (const t of fresh) {
+    const k = t.group || t.subjectId;
+    if (!by.has(k)) by.set(k, { label: t.group || ((p.subjects.find(x => x.id === t.subjectId) || state.subjects.find(x => x.id === t.subjectId) || {}).name || ''), n: 0, min: 0, due: null });
+    const g = by.get(k); g.n++; g.min += t.duration; if (t.due && (!g.due || t.due > g.due)) g.due = t.due;
+  }
+  return `<section class="pkg"><h3>${esc(p.title)}</h3>${p.note ? `<p>${esc(p.note)}</p>` : ''}<ul>${[...by.values()].map(g => `<li><b>${esc(g.label)}</b><span>${g.n} attività, ${fmtHours(g.min)}${g.due ? ` · entro ${fmtDayShort(g.due)}` : ''}</span></li>`).join('')}</ul></section>`;
+}
+function openUpdDetails() {
+  const pk = pendingPkgs();
+  if (!pk.length) { if (pendingIds().length) openUpdCode(); return; }
+  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0);
+  const d = modal({ title: 'Aggiornamento del piano', sub: `${n} attività ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda. Materie, attività, blocchi passati e settimana tipo che hai già restano come sono; subito dopo puoi ancora annullare.`,
+    html: pk.map(pkgSummaryHTML).join(''), wide: true,
+    foot: '<button type="button" class="btn" data-close>Non ora</button><button type="button" class="btn primary" data-ok>Aggiungi al piano</button>' });
+  d.querySelector('[data-ok]').addEventListener('click', () => { d.close(); applyUpdates(); });
+}
+function openUpdCode() {
+  const d = modal({ title: 'Apri l\'aggiornamento', sub: 'Scrivi il tuo codice, lo stesso dei dati cifrati. Resta salvato su questo dispositivo per i prossimi aggiornamenti.',
+    html: `<label class="field"><span>Codice</span><input name="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="es. abcd-efgh-jkmn"></label><p class="err" hidden></p>`,
+    foot: '<button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn primary" data-ok>Apri</button>' });
+  const inp = d.querySelector('input'), err = d.querySelector('.err'), ok = d.querySelector('[data-ok]');
+  const go = async () => {
+    if (!inp.value.trim()) { inp.focus(); return; }
+    ok.disabled = true; ok.textContent = 'Apro…'; err.hidden = true;
+    try {
+      if (!upd.box) throw new Error('missing');
+      upd.pkgs = parsePkgs(await openBox(upd.box, inp.value));
+      rememberCode(inp.value);
+      d.close();
+      render();
+      openUpdDetails();
+    } catch (e) {
+      err.textContent = e && e.message === 'missing' ? 'L\'aggiornamento non è più disponibile: riprova più tardi.' : 'Codice non corretto: controlla di averlo scritto bene.';
+      err.hidden = false; ok.disabled = false; ok.textContent = 'Apri';
+    }
+  };
+  ok.addEventListener('click', go);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  inp.focus();
+}
+function applyUpdates() {
+  const pk = pendingPkgs();
+  if (!pk.length) return;
+  let added = 0, subj = 0;
+  mutate(st => {
+    for (const p of pk) {
+      if (st.applied.some(a => a.id === p.id)) continue;
+      for (const sj of p.subjects) {
+        if (st.subjects.some(x => x.id === String(sj.id))) continue;
+        const free = /^#[0-9a-f]{6}$/i.test(sj.color) && !st.subjects.some(x => x.color.toUpperCase() === String(sj.color).toUpperCase());
+        st.subjects.push({ id: String(sj.id), name: String(sj.name), short: String(sj.short || shortName(String(sj.name))).slice(0, 12), color: free ? sj.color : nextColor(st), exam: isDate(sj.exam) ? sj.exam : null });
+        subj++;
+      }
+      const have = new Set(st.tasks.map(t => t.id)), known = new Set(st.subjects.map(x => x.id));
+      const fresh = p.tasks.filter(t => !have.has(t.id) && known.has(t.subjectId)).map(t => ({ ...t, status: 'todo', completedAt: null }));
+      if (fresh.length) insertTasks(st, fresh, p.position, fresh[0].subjectId);
+      added += fresh.length;
+      st.applied.push({ id: p.id, title: p.title, at: Date.now(), n: fresh.length });
+    }
+  }, null);
+  toast(`${added} attività aggiunte${subj ? ` e ${subj} ${subj === 1 ? 'materia nuova' : 'materie nuove'}` : ''}, ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda`, true);
+}
+function updPanelHTML() {
+  const ap = state.applied.slice().reverse(), code = !!savedCode();
+  return `<section class="panel"><h2>Aggiornamenti</h2>
+    <p>Quando il piano riceve nuove attività, qui in alto compare «Aggiungi al piano»: l'app le aggiunge senza toccare quello che hai già. ${code ? 'Il tuo codice è salvato su questo dispositivo.' : 'Per aprirle serve il tuo codice, una volta sola.'}</p>
+    ${ap.length ? `<ul class="hlist">${ap.map(a => `<li><span class="ic">${ICON.check}</span><span class="tx"><b>${esc(a.title || a.id)}</b><small>${a.n} ${a.n === 1 ? 'attività' : 'attività'}${a.at ? `, aggiunte ${fmtWhen(a.at)}` : ''}</small></span></li>`).join('')}</ul>` : ''}
+    <div class="row"${ap.length ? ' style="margin-top:10px"' : ''}><button class="btn" data-act="upd-check">${ICON.download} Controlla aggiornamenti</button>${code ? '<button class="btn ghost" data-act="upd-forget">Dimentica il codice</button>' : ''}</div></section>`;
 }
 function openCodeImport(prefill = '') {
   const d = modal({ title: 'Carica i tuoi dati', sub: 'Scrivi il codice che hai ricevuto: i dati arrivano cifrati e si aprono solo su questo dispositivo.',
@@ -2514,12 +2738,12 @@ async function exportPlanCSV() {
 }
 async function exportQueueCSV() {
   const M = buildModel();
-  const rows = [['Ordine', 'Materia', 'Attività', 'Contenuto', 'Durata (min)', 'Già trascorsi (min)', 'Residui (min)', 'Stato', 'Quando', 'Non prima del', 'Note']];
+  const rows = [['Ordine', 'Materia', 'Attività', 'Contenuto', 'Durata (min)', 'Già trascorsi (min)', 'Residui (min)', 'Stato', 'Quando', 'Non prima del', 'Scadenza', 'Note']];
   let n = 0;
   const order = [...state.tasks.filter(t => t.status === 'todo'), ...state.tasks.filter(t => t.status !== 'todo')];
   for (const t of order) {
     const s = M.subjById.get(t.subjectId), ti = M.tinfo.get(t.id);
-    rows.push([t.status === 'todo' ? ++n : '', s ? s.name : '', t.activity, t.content, t.duration, Math.round(ti.used), ti.rem, taskState(t, M).label, t.status === 'todo' ? whenText(t, M) : '', t.notBefore ? itDate(t.notBefore) : '', t.note]);
+    rows.push([t.status === 'todo' ? ++n : '', s ? s.name : '', t.activity, t.content, t.duration, Math.round(ti.used), ti.rem, taskState(t, M).label, t.status === 'todo' ? whenText(t, M) : '', t.notBefore ? itDate(t.notBefore) : '', t.due ? itDate(t.due) : '', t.note]);
   }
   if ((await saveFile(`coda-pacr-${todayStr()}.csv`, toCSV(rows))) === 'saved') toast('CSV della coda salvato', false);
 }
@@ -2601,6 +2825,12 @@ const ACT = {
   'intro-ok': () => { state.settings.introSeen = true; save(); render(); },
   'start-empty': () => { ui.tab = 'coda'; render(); window.scrollTo(0, 0); },
   'code-import': () => openCodeImport(),
+  'dl-all': () => { ui.dlAll = !ui.dlAll; render(); },
+  'upd-apply': () => { if (pendingPkgs().length) applyUpdates(); else openUpdCode(); },
+  'upd-show': () => openUpdDetails(),
+  'upd-code': () => openUpdCode(),
+  'upd-check': () => checkUpdates(true),
+  'upd-forget': () => { rememberCode(''); upd.pkgs = null; render(); toast('Codice dimenticato su questo dispositivo', false); },
   dayview: a => { state.settings.dayView = a.dataset.v; save(); render(); },
   'open-blk': a => openBlockSheet(a.dataset.date, a.dataset.blk, a.dataset.id),
   gap: a => {
@@ -2739,7 +2969,11 @@ function bindEvents() {
   });
   const mq = window.matchMedia('(max-width: 760px)');
   if (mq.addEventListener) mq.addEventListener('change', () => render());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    tick();
+    if (Date.now() - upd.lastCheck > 20 * 60000) checkUpdates();
+  });
 }
 function tick() {
   const before = state.cursor;
@@ -2762,6 +2996,7 @@ function init() {
   if (window.ResizeObserver) new ResizeObserver(setH).observe(tb);
   setInterval(tick, 30000);
   fetch('dati.enc', { method: 'HEAD', cache: 'no-store' }).then(r => { if (r.ok) { hasEnc = true; if (!document.querySelector('dialog[open]')) render(); } }).catch(() => {});
+  checkUpdates();
   const hm = location.hash.match(/^#dati=([A-Za-z0-9-]{6,64})$/);
   if (hm) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }

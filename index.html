@@ -2592,13 +2592,73 @@ const isApplied = id => state.applied.some(a => a.id === id);
 const pendingPkgs = () => (upd.pkgs || []).filter(p => !isApplied(p.id));
 // Once the packages are open, they decide; before that, the IDs in clear say whether to ask for the code.
 const pendingIds = () => (upd.pkgs ? pendingPkgs().map(p => p.id) : (upd.box && Array.isArray(upd.box.ids) ? upd.box.ids.map(String) : []).filter(id => !isApplied(id)));
+// Operazioni su attività che ci sono già, per ID o per corrispondenza (materia, attività, contenuto, gruppo).
+const UPD_OPS = new Set(['complete', 'cancel', 'reopen', 'delete', 'update', 'move', 'skip', 'block']);
+const UPD_FIELDS = ['activity', 'content', 'duration', 'notBefore', 'due', 'note', 'group', 'subjectId'];
+function cleanOp(o) {
+  if (!o || !UPD_OPS.has(o.op)) return null;
+  const m = o.match && typeof o.match === 'object' ? o.match : null;
+  return {
+    op: o.op, ids: (Array.isArray(o.ids) ? o.ids : o.id ? [o.id] : []).map(String),
+    match: m ? { subjectId: String(m.subjectId || ''), activity: String(m.activity || ''), content: String(m.content || ''), group: String(m.group || '') } : null,
+    set: o.set && typeof o.set === 'object' ? Object.fromEntries(Object.entries(o.set).filter(([k]) => UPD_FIELDS.includes(k))) : {},
+    to: o.to === 'top' || o.to === 'bottom' ? o.to : o.to && typeof o.to === 'object' ? { before: o.to.before ? String(o.to.before) : undefined, after: o.to.after ? String(o.to.after) : undefined } : 'top',
+    before: Number.isFinite(+o.before) && +o.before > 0 ? +o.before : null,
+    block: o.block && isDate(o.block.date) ? { ...cleanBlock(o.block), date: o.block.date } : null,
+  };
+}
+function opTargets(st, op) {
+  const want = new Set(op.ids), m = op.match, low = x => String(x || '').toLowerCase();
+  return st.tasks.filter(t => want.has(t.id) || (m && (m.subjectId || m.activity || m.content || m.group) && (op.op === 'reopen' || t.status === 'todo')
+    && (!m.subjectId || t.subjectId === m.subjectId) && (!m.activity || low(t.activity) === low(m.activity))
+    && (!m.content || low(t.content).includes(low(m.content))) && (!m.group || t.group === m.group)));
+}
+function applyOp(st, op) {
+  const list = opTargets(st, op), ids = new Set(list.map(t => t.id));
+  if (op.op === 'complete') for (const t of list) { if (t.status !== 'todo') continue; t.status = 'done'; t.completedAt = Date.now(); for (const f of st.frozen) if (f.taskId === t.id && f.st === 'planned') f.st = 'done'; }
+  else if (op.op === 'cancel') for (const t of list) { if (t.status === 'todo') { t.status = 'cancelled'; t.completedAt = Date.now(); } }
+  else if (op.op === 'reopen') for (const t of list) { if (t.status !== 'todo') { t.status = 'todo'; t.completedAt = null; } }
+  else if (op.op === 'delete') { st.tasks = st.tasks.filter(t => !ids.has(t.id)); st.frozen = st.frozen.filter(f => !ids.has(f.taskId)); }
+  else if (op.op === 'update') {
+    for (const t of list) {
+      const set = { ...op.set };
+      if ('subjectId' in set && !st.subjects.some(x => x.id === String(set.subjectId))) delete set.subjectId;
+      const next = cleanTask({ ...t, ...set });
+      for (const k of UPD_FIELDS) if (k in set) { if (k === 'group' && !next.group) delete t.group; else t[k] = next[k]; }
+    }
+  } else if (op.op === 'move') {
+    // A reference that is no longer there (deleted or done elsewhere) means: on top.
+    const ref = op.to && typeof op.to === 'object' ? op.to.before || op.to.after : null;
+    const where = op.to === 'top' || (ref && !st.tasks.some(t => t.id === ref && !ids.has(t.id))) ? { top: true } : op.to === 'bottom' ? {} : op.to;
+    if (list.length) st.tasks = orderAfterMove(st.tasks, list.map(t => t.id), where);
+  } else if (op.op === 'skip') {
+    // I blocchi passati non confermati tornano in coda: quel tempo non è stato usato.
+    for (const f of st.frozen) if (ids.has(f.taskId) && f.st === 'planned' && (!op.before || f.start < op.before)) f.st = 'skipped';
+  } else if (op.op === 'block') {
+    if (op.block && !st.exceptions.some(e => e.id === op.block.id)) st.exceptions.push(op.block);
+  }
+  return list.length;
+}
 function parsePkgs(txt) {
   const o = JSON.parse(txt);
   return (Array.isArray(o.packages) ? o.packages : []).filter(p => p && p.id).map(p => ({
     id: String(p.id), title: String(p.title || 'Aggiornamento'), note: String(p.note || ''), position: p.position === 'bottom' ? 'bottom' : 'top',
     subjects: (Array.isArray(p.subjects) ? p.subjects : []).filter(x => x && x.id && x.name),
     tasks: (Array.isArray(p.tasks) ? p.tasks : []).filter(t => t && t.id && t.subjectId).map(cleanTask),
+    ops: (Array.isArray(p.ops) ? p.ops : []).map(cleanOp).filter(Boolean),
+    changes: (Array.isArray(p.changes) ? p.changes : []).map(String).slice(0, 20),
   }));
+}
+// Aggiornamenti già applicati in automatico su questo dispositivo: se li annulli, non tornano da soli.
+const SEEN_KEY = 'pacr-upd-seen';
+const seenUpd = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (e) { return []; } };
+const markSeen = ids => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...seenUpd(), ...ids])].slice(-200))); } catch (e) { /* ok */ } };
+function autoApply() {
+  if (!savedCode() || dragging || ui.sel || document.querySelector('dialog[open]')) return false;
+  const seen = new Set(seenUpd()), list = pendingPkgs().filter(p => !seen.has(p.id));
+  if (!list.length) return false;
+  applyUpdates(list, true);
+  return true;
 }
 async function checkUpdates(manual = false) {
   if (upd.checking) return;
@@ -2617,6 +2677,7 @@ async function checkUpdates(manual = false) {
     }
   } catch (e) { msg = 'Serve la connessione per controllare gli aggiornamenti'; }
   upd.checking = false;
+  if (autoApply()) return;
   if (manual && msg) toast(msg, false);
   if (!dragging && !document.querySelector('dialog[open]')) render();
 }
@@ -2627,8 +2688,9 @@ function updBannerHTML() {
   if (!pk.length) {
     return `<div class="upd"><div><b>C'è un aggiornamento per il tuo piano</b><span>Si apre con il tuo codice, lo stesso dei dati cifrati: su questo dispositivo basta scriverlo una volta.</span></div><div class="upd-acts"><button class="btn primary" data-act="upd-code">Apri con il codice</button></div></div>`;
   }
-  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0);
-  return `<div class="upd"><div><b>Aggiornamento del piano</b><span>${esc(pk.map(p => p.title).join(' · '))}: ${n} ${n === 1 ? 'attività' : 'attività'} da aggiungere. Quello che hai già non cambia.</span></div><div class="upd-acts"><button class="btn primary" data-act="upd-apply">Aggiungi al piano</button><button class="btn ghost" data-act="upd-show">Dettagli</button></div></div>`;
+  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0), edits = pk.some(p => p.ops.length);
+  const what = n ? `${n} ${n === 1 ? 'attività' : 'attività'} da aggiungere${edits ? ' e modifiche al piano' : ''}` : 'modifiche al piano';
+  return `<div class="upd"><div><b>Aggiornamento del piano</b><span>${esc(pk.map(p => p.title).join(' · '))}: ${what}.</span></div><div class="upd-acts"><button class="btn primary" data-act="upd-apply">Aggiorna il piano</button><button class="btn ghost" data-act="upd-show">Dettagli</button></div></div>`;
 }
 function pkgSummaryHTML(p) {
   const fresh = newTasksOf(p), by = new Map();
@@ -2637,15 +2699,17 @@ function pkgSummaryHTML(p) {
     if (!by.has(k)) by.set(k, { label: t.group || ((p.subjects.find(x => x.id === t.subjectId) || state.subjects.find(x => x.id === t.subjectId) || {}).name || ''), n: 0, min: 0, due: null });
     const g = by.get(k); g.n++; g.min += t.duration; if (t.due && (!g.due || t.due > g.due)) g.due = t.due;
   }
-  return `<section class="pkg"><h3>${esc(p.title)}</h3>${p.note ? `<p>${esc(p.note)}</p>` : ''}<ul>${[...by.values()].map(g => `<li><b>${esc(g.label)}</b><span>${g.n} attività, ${fmtHours(g.min)}${g.due ? ` · entro ${fmtDayShort(g.due)}` : ''}</span></li>`).join('')}</ul></section>`;
+  const added = [...by.values()].map(g => `<li><b>${esc(g.label)}</b><span>${g.n} attività, ${fmtHours(g.min)}${g.due ? ` · entro ${fmtDayShort(g.due)}` : ''}</span></li>`).join('');
+  const changed = p.changes.map(c => `<li><span>${esc(c)}</span></li>`).join('');
+  return `<section class="pkg"><h3>${esc(p.title)}</h3>${p.note ? `<p>${esc(p.note)}</p>` : ''}${added || changed ? `<ul>${changed}${added}</ul>` : ''}</section>`;
 }
 function openUpdDetails() {
   const pk = pendingPkgs();
   if (!pk.length) { if (pendingIds().length) openUpdCode(); return; }
-  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0);
-  const d = modal({ title: 'Aggiornamento del piano', sub: `${n} attività ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda. Materie, attività, blocchi passati e settimana tipo che hai già restano come sono; subito dopo puoi ancora annullare.`,
-    html: pk.map(pkgSummaryHTML).join(''), wide: true,
-    foot: '<button type="button" class="btn" data-close>Non ora</button><button type="button" class="btn primary" data-ok>Aggiungi al piano</button>' });
+  const n = pk.reduce((a, p) => a + newTasksOf(p).length, 0), edits = pk.some(p => p.ops.length);
+  const sub = `${n ? `${n} attività ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda. ` : ''}${edits ? 'Cambia solo quello che vedi elencato; ' : 'Materie, attività, blocchi passati e settimana tipo che hai già restano come sono; '}subito dopo puoi ancora annullare.`;
+  const d = modal({ title: 'Aggiornamento del piano', sub, html: pk.map(pkgSummaryHTML).join(''), wide: true,
+    foot: '<button type="button" class="btn" data-close>Non ora</button><button type="button" class="btn primary" data-ok>Aggiorna il piano</button>' });
   d.querySelector('[data-ok]').addEventListener('click', () => { d.close(); applyUpdates(); });
 }
 function openUpdCode() {
@@ -2672,9 +2736,10 @@ function openUpdCode() {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   inp.focus();
 }
-function applyUpdates() {
-  const pk = pendingPkgs();
+function applyUpdates(list = null, auto = false) {
+  const pk = list || pendingPkgs();
   if (!pk.length) return;
+  markSeen(pk.map(p => p.id));
   let added = 0, subj = 0;
   mutate(st => {
     for (const p of pk) {
@@ -2689,16 +2754,20 @@ function applyUpdates() {
       const fresh = p.tasks.filter(t => !have.has(t.id) && known.has(t.subjectId)).map(t => ({ ...t, status: 'todo', completedAt: null }));
       if (fresh.length) insertTasks(st, fresh, p.position, fresh[0].subjectId);
       added += fresh.length;
+      for (const op of p.ops) applyOp(st, op);
       st.applied.push({ id: p.id, title: p.title, at: Date.now(), n: fresh.length });
     }
   }, null);
-  toast(`${added} attività aggiunte${subj ? ` e ${subj} ${subj === 1 ? 'materia nuova' : 'materie nuove'}` : ''}, ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda`, true);
+  const onlyAdds = pk.every(p => !p.ops.length);
+  toast(onlyAdds && !auto
+    ? `${added} attività aggiunte${subj ? ` e ${subj} ${subj === 1 ? 'materia nuova' : 'materie nuove'}` : ''}, ${pk[0].position === 'bottom' ? 'in fondo' : 'in cima'} alla coda`
+    : `Piano aggiornato: ${pk.map(p => p.title).join(' · ')}`, true);
 }
 function updPanelHTML() {
   const ap = state.applied.slice().reverse(), code = !!savedCode();
   return `<section class="panel"><h2>Aggiornamenti</h2>
-    <p>Quando il piano riceve nuove attività, qui in alto compare «Aggiungi al piano»: l'app le aggiunge senza toccare quello che hai già. ${code ? 'Il tuo codice è salvato su questo dispositivo.' : 'Per aprirle serve il tuo codice, una volta sola.'}</p>
-    ${ap.length ? `<ul class="hlist">${ap.map(a => `<li><span class="ic">${ICON.check}</span><span class="tx"><b>${esc(a.title || a.id)}</b><small>${a.n} ${a.n === 1 ? 'attività' : 'attività'}${a.at ? `, aggiunte ${fmtWhen(a.at)}` : ''}</small></span></li>`).join('')}</ul>` : ''}
+    <p>Le modifiche che chiedi a Claude arrivano qui da sole: ${code ? 'il codice è salvato su questo dispositivo, quindi l\'app le applica appena la apri e ti dice cosa è cambiato, con «Annulla» se non ti torna.' : 'la prima volta serve il tuo codice, poi l\'app le applica appena la apri.'} Tocca solo quello che l'aggiornamento elenca.</p>
+    ${ap.length ? `<ul class="hlist">${ap.map(a => `<li><span class="ic">${ICON.check}</span><span class="tx"><b>${esc(a.title || a.id)}</b><small>${a.n ? `${a.n} attività aggiunte` : 'modifiche'}${a.at ? `, ${fmtWhen(a.at)}` : ''}</small></span></li>`).join('')}</ul>` : ''}
     <div class="row"${ap.length ? ' style="margin-top:10px"' : ''}><button class="btn" data-act="upd-check">${ICON.download} Controlla aggiornamenti</button>${code ? '<button class="btn ghost" data-act="upd-forget">Dimentica il codice</button>' : ''}</div></section>`;
 }
 function openCodeImport(prefill = '') {
@@ -2972,13 +3041,14 @@ function bindEvents() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     tick();
-    if (Date.now() - upd.lastCheck > 20 * 60000) checkUpdates();
+    if (Date.now() - upd.lastCheck > 60000) checkUpdates();
   });
 }
 function tick() {
   const before = state.cursor;
   freeze(state, Date.now());
   if (state.cursor !== before) save();
+  if (!document.hidden && Date.now() - upd.lastCheck > 5 * 60000) checkUpdates();
   if (dragging || document.querySelector('dialog[open]')) return;
   const ae = document.activeElement;
   if (ae && ae.matches && ae.matches('input, select, textarea')) { renderTopbar(buildModel()); return; }

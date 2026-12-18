@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "Master plan PACR",
-  "short_name": "PACR",
-  "description": "Pianificatore di studio: coda di attività, settimana tipo e calendario.",
+  "name": "Master plan",
+  "short_name": "Master plan",
+  "description": "Il piano di studio come checklist del giorno: obiettivo di slide, scadenze ed esami.",
   "lang": "it",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F1F4F9",
-  "theme_color": "#F1F4F9",
+  "background_color": "#EDF0F5",
+  "theme_color": "#EDF0F5",
   "icons": [
     {
       "src": "icon-192.png",

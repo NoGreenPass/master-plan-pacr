@@ -1,5 +1,5 @@
-// Master plan PACR — service worker: works offline, updates the page when online.
-const VERSION = 'pacr-v5';
+// Master plan — service worker: funziona offline e prende la versione nuova appena c'è rete.
+const VERSION = 'pacr-v6';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon-32.png',
@@ -8,7 +8,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' salta la cache HTTP del browser, così non si salva una pagina vecchia.
+  event.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -25,16 +26,18 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Dati cifrati e aggiornamenti del piano: sempre dalla rete, mai dalla cache.
   if (url.pathname.endsWith('.enc')) return;
-  // The page itself: network first so updates arrive, cached copy when offline.
+  const scope = new URL(self.registration.scope).pathname;
+  // La pagina: prima la rete, così le novità arrivano subito; senza rete la copia salvata.
   if (req.mode === 'navigate') {
+    const isApp = url.pathname === scope || url.pathname === scope + 'index.html';
     event.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return res; })
-        .catch(() => caches.match('index.html'))
+      fetch(isApp ? new Request(url.href, { cache: 'no-cache', credentials: 'same-origin' }) : req)
+        .then(res => { if (isApp && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); } return res; })
+        .catch(() => caches.match(isApp ? 'index.html' : req).then(hit => hit || caches.match('index.html')))
     );
     return;
   }
-  // Fonts and icons: cache first.
+  // Font e icone: prima la cache.
   event.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }

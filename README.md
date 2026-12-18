@@ -1,12 +1,13 @@
-# Master plan PACR
+# Master plan
 
-Pianificatore di studio installabile sul telefono: coda di attività per materia, settimana tipo con impegni ed eccezioni, calendario che riempie gli spazi liberi da adesso in avanti.
+Il piano di studio come checklist del giorno, installabile sul telefono.
 
-- **Installazione:** apri il sito dal telefono e aggiungilo alla schermata Home (Safari: Condividi → «Aggiungi alla schermata Home»; Chrome: ⋮ → «Installa app»).
-- **Dati:** restano solo sul dispositivo. Il repository contiene solo il codice dell'app, nessun dato personale: il piano si importa da un backup (Dati → Importa da file).
-- **dati.enc:** backup cifrato (PBKDF2-SHA256 600k, AES-GCM-256): si apre solo con il codice, che non è nel repository.
-- **aggiornamenti2.enc:** aggiornamenti del piano, cifrati allo stesso modo: nuove attività e modifiche (attività fatte, spostate, scadenze). Con il codice salvato l'app li applica appena si apre, una volta sola, e dice cosa è cambiato con «Annulla»; materie, attività e blocchi che l'aggiornamento non nomina restano come sono. `aggiornamenti.enc` resta per la versione precedente dell'app.
-- **Scadenze:** un'attività con scadenza passa avanti alle altre, prima quella più vicina; il piano segnala quando una scadenza non ci sta e quante ore mancano.
+- **Oggi:** l'obiettivo fisso (per esempio almeno 25 slide di un esame dal lunedì al sabato) con le sezioni del piano da fare, in ordine, fino ad arrivarci; ogni sezione ha i suoi passi (Lettura, Schema). Sotto, le scadenze vicine o passate, raggruppate, e il prossimo passo di ogni altro esame.
+- **Esami:** avanzamento di ogni esame, capitolo per capitolo, con tutte le attività da spuntare; un esame si può mettere in pausa.
+- **Andamento:** giorni di fila con l'obiettivo, slide della settimana, grafico delle ultime due settimane e data prevista di fine.
+- **Dati:** restano solo sul dispositivo (localStorage). Al primo avvio la checklist nasce dal piano già salvato dalla versione precedente, che resta intatto. Il repository contiene solo il codice dell'app, nessun dato personale.
+- **dati.enc:** backup cifrato (PBKDF2-SHA256 600k, AES-GCM-256) che si apre solo con il codice, che non è nel repository.
+- **aggiornamenti3.enc:** aggiornamenti della checklist, cifrati allo stesso modo (esami, attività, fatto/da fare, obiettivo). Con il codice salvato l'app li applica appena si apre e dice cosa è cambiato, con «Annulla». `aggiornamenti.enc` e `aggiornamenti2.enc` restano per le versioni precedenti dell'app.
 - **Offline:** dopo la prima apertura funziona anche senza connessione.
 
 Font: Barlow e Barlow Condensed (SIL Open Font License), testo della licenza in `LICENSES.txt`.

@@ -120,6 +120,10 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .due.late { color: var(--late); }
 .due.soon { color: var(--ink); }
 .tag { font-weight: 700; color: var(--g); }
+.h2 button.note { border: 0; background: none; padding: 6px 0 6px 10px; font: 600 13.5px var(--font); color: var(--ink-2); }
+.pin { flex: none; border: 1.5px solid color-mix(in srgb, var(--g) 55%, var(--line)); background: transparent; color: var(--g); border-radius: 14px; padding: 3px 10px; font: 700 13px/1.2 var(--font); margin-left: auto; }
+.row1 .n + .pin { margin-left: 8px; }
+.quick button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .showall { width: 100%; border: 0; background: none; padding: 12px 0; border-top: 1px solid var(--line); font-weight: 600; color: var(--ink-2); font-size: 14.5px; text-align: left; }
 
 .grp { border-top: 1px solid var(--line); }
@@ -239,7 +243,7 @@ nav.tabs button.on svg.i { color: var(--g); }
  * esami, attività e obiettivi arrivano dal piano già salvato, da dati.enc o dagli aggiornamenti cifrati. */
 const NEW_KEY = 'pacr-checklist:v1', OLD_KEY = 'pacr-masterplan:v1', CODE_KEY = 'pacr-code', SEEN_KEY = 'pacr-upd3-seen';
 // aggiornamenti3.enc resta per la versione del 18 dicembre mattina; questa legge aggiornamenti4.enc.
-const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 2;
+const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 3;
 const DAY = 86400000;
 const PACR = { 'Lettura': 0, 'Lettura e Schema': 0, 'Schema': 1, 'Esercizi': 2, 'Testing': 3, 'Ripasso': 4 };
 const WD1 = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
@@ -272,7 +276,7 @@ const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 
 /* ---------- stato ---------- */
 let S = null;
-const UI = { tab: 'oggi', allDue: false, prevOn: null, celebrate: false, open: {} };
+const UI = { tab: 'oggi', allDue: false, prevOn: null, celebrate: false, open: {}, more: {} };
 
 function blank() { return { v: 1, kind: 'pacr-checklist', exams: [], tasks: [], goal: null, days: {}, applied: [], intro: false, migratedFrom: null }; }
 function cleanTask(t) {
@@ -305,6 +309,9 @@ function sanitize(o) {
     if (Array.isArray(v.deal)) r.deal = v.deal.map(String);
     if (+v.extra) r.extra = Math.max(-999, Math.min(999, Math.round(+v.extra)));
     if (v.bonus) r.bonus = true;
+    if (v.off) r.off = true;
+    if (v.target != null && +v.target >= 1) r.target = Math.min(500, Math.round(+v.target));
+    if (Array.isArray(v.focus)) r.focus = v.focus.map(String).slice(0, 12);
     b.days[k] = r;
   }
   b.applied = (Array.isArray(o.applied) ? o.applied : []).filter(a => a && a.id).map(a => ({ id: String(a.id), title: String(a.title || ''), at: +a.at || 0, n: +a.n || 0 })).slice(-100);
@@ -387,10 +394,12 @@ function slidesOn(k) {
   return Math.max(0, n + ((S.days[k] && S.days[k].extra) || 0));
 }
 function readOn(k) { let n = 0; for (const s of goalSecs()) if (!s.done && s.readAt && dkey(s.readAt) === k) n += s.slides; return n; }
+/* Obiettivo del giorno: quello fisso, oppure quello scelto solo per quel giorno; 0 se quel giorno è in pausa. */
+function dayTarget(k) { const g = goal(); if (!g) return 0; const r = S.days[k] || {}; return r.off ? 0 : r.target != null ? r.target : g.target; }
 function dayState(k) {
   const g = goal(); if (!g || k < g.since) return 'none';
-  const met = slidesOn(k) >= g.target, t = today();
-  if (!isGoalDay(k)) return k > t ? 'restf' : 'rest';
+  const met = slidesOn(k) >= dayTarget(k), t = today();
+  if (!isGoalDay(k) || (S.days[k] && S.days[k].off)) return k > t ? 'restf' : 'rest';
   if (met) return 'met';
   return k < t ? 'missed' : k === t ? 'today' : 'future';
 }
@@ -412,7 +421,7 @@ function deal(k, create) {
   const out = []; let sum = (rec && rec.extra) || 0;
   for (const s of list) if (s.done && s.doneAt && dkey(s.doneAt) === k) { out.push(s.key); sum += s.slides; }
   for (const s of list) {
-    if (sum >= g.target) break;
+    if (sum >= dayTarget(k)) break;
     if (s.done || out.includes(s.key) || (s.notBefore && s.notBefore > k)) continue;
     out.push(s.key); sum += s.slides;
   }
@@ -432,7 +441,7 @@ function projection() {
   if (!rem) return { rem: 0, end: null, days: 0 };
   let left = rem, k = today(), days = 0;
   for (let i = 0; i < 1500 && left > 0; i++) {
-    if (isGoalDay(k)) { const room = k === today() ? Math.max(0, g.target - slidesOn(k)) : g.target; if (room > 0) { left -= room; days++; } }
+    if (isGoalDay(k)) { const room = k === today() ? Math.max(0, dayTarget(k) - slidesOn(k)) : dayTarget(k); if (room > 0) { left -= room; days++; } }
     if (left > 0) k = addDays(k, 1);
   }
   return { rem, end: k, days };
@@ -472,10 +481,11 @@ function secRow(s, opts) {
   const range = s.a && s.title.indexOf('Slide') !== 0 ? '<small>' + (s.a === s.b ? 'slide ' + s.a : s.a + '–' + s.b) + '</small>' : '';
   return '<div class="sec' + (s.done ? ' done' : '') + '" style="--g:' + esc(e.color) + '">' +
     '<div class="row1">' + (opts.tag ? '<span class="tag">' + esc(e.short) + '</span>' : '') + '<span>' + esc(s.chapter) + '</span>' +
-      (s.slides ? '<span class="n">' + s.slides + ' slide</span>' : s.due && !s.done ? '<span class="n">' + dueLabel(s.due) + '</span>' : '') + '</div>' +
+      (s.slides ? '<span class="n">' + s.slides + ' slide</span>' : s.due && !s.done ? '<span class="n">' + dueLabel(s.due) + '</span>' : '') + (opts.pin ? pinBtn(s.examId) : '') + '</div>' +
     '<div class="ttl">' + esc(s.title) + range + '</div>' +
     '<div class="steps">' + s.steps.map(stepBtn).join('') + '</div></div>';
 }
+const pinBtn = id => '<button class="pin" data-act="focus" data-id="' + esc(id) + '" aria-label="Metti in programma oggi">+ oggi</button>';
 function itemRow(s, opts) {
   const e = exam(s.examId), t = s.steps[0], on = t.status === 'done';
   const meta = [];
@@ -483,6 +493,7 @@ function itemRow(s, opts) {
   if (s.due && !on && opts.due !== false) meta.push(dueLabel(s.due));
   if (s.group && opts.group !== false) meta.push('<span>' + esc(s.group) + '</span>');
   if (t.duration) meta.push('<span>' + hours(t.duration) + '</span>');
+  if (opts.pin) meta.push(pinBtn(s.examId));
   return '<div class="item' + (on ? ' done' : '') + '" style="--g:' + esc(e.color) + '">' +
     '<button class="cb' + (on ? ' on' : '') + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + on + '" aria-label="Fatto">' + ICON.check + '</button>' +
     '<div class="tx"><div class="tt">' + esc(s.title) + '</div>' + (s.desc && opts.desc !== false ? '<div class="sub" style="display:block">' + esc(s.desc) + '</div>' : '') +
@@ -494,7 +505,7 @@ function weekStrip() {
   for (let i = 0; i < 7; i++) {
     const k = addDays(mon, i), st = dayState(k), d = kdate(k);
     let fill = '';
-    if (st === 'today' && g) fill = '<span class="fill" style="height:' + Math.min(100, Math.round(slidesOn(k) / g.target * 100)) + '%"></span>';
+    if (st === 'today' && g) fill = '<span class="fill" style="height:' + Math.min(100, Math.round(slidesOn(k) / Math.max(1, dayTarget(k)) * 100)) + '%"></span>';
     const cls = st === 'restf' ? 'rest' : st;
     h += '<div class="wd ' + cls + (k === t && st !== 'today' ? ' today' : '') + '" title="' + esc(F.day.format(d)) + '">' + fill + '<small>' + WD1[d.getDay()] + '</small><b>' + d.getDate() + '</b></div>';
   }
@@ -508,7 +519,7 @@ function vOggi() {
   if (g) {
     const wkMon = addDays(t, -((kdate(t).getDay() + 6) % 7));
     let met = 0, planned = 0;
-    for (let i = 0; i < 7; i++) { const k = addDays(wkMon, i); if (isGoalDay(k)) { planned++; if (slidesOn(k) >= g.target) met++; } }
+    for (let i = 0; i < 7; i++) { const k = addDays(wkMon, i); if (isGoalDay(k) && !(S.days[k] && S.days[k].off)) { planned++; if (slidesOn(k) >= dayTarget(k)) met++; } }
     sub = 'Serie <b>' + plural(st.cur, 'giorno', 'giorni') + '</b> · settimana <b>' + met + '/' + planned + '</b>';
   } else sub = 'La tua checklist di oggi';
   let h = '<header class="hd"><div class="t"><h1>' + esc(cap(F.day.format(kdate(t)))) + '</h1><p>' + sub + '</p></div><button class="ib" data-act="menu" aria-label="Menu">' + ICON.more + '</button></header>';
@@ -516,6 +527,8 @@ function vOggi() {
   if (S.migratedFrom && !S.intro) h += '<div class="banner"><p><b>Il master plan ora è una checklist.</b> Attività, scadenze e ordine sono quelli del tuo piano: ogni giorno trovi cosa fare, esame per esame.</p><button class="btn sm ghost" data-act="intro-ok">Ok</button></div>';
   h += g ? goalCard(t, g) : setupCard();
   const shown = new Set(g ? todaySecs(t).map(s => s.key) : []);
+  const focus = ((S.days[t] && S.days[t].focus) || []).filter(id => S.exams.some(e => e.id === id) && !(g && g.examId === id));
+  for (const id of focus) h += focusCard(id, t, shown);
   const due = dueItems().filter(s => !shown.has(s.key));
   if (due.length) {
     const groups = dueGroups(due), lim = UI.allDue ? groups.length : 6;
@@ -527,14 +540,31 @@ function vOggi() {
   }
   const extra = [];
   for (const e of S.exams) {
-    if (e.paused || (g && e.id === g.examId)) continue;
+    if (e.paused || (g && e.id === g.examId) || focus.includes(e.id)) continue;
     const s = sections().find(x => x.examId === e.id && !x.done && !shown.has(x.key) && (!x.notBefore || x.notBefore <= t));
     if (s) extra.push(s);
   }
   if (extra.length) {
-    h += '<div class="h2"><h2>Se hai tempo</h2><span class="note">il prossimo passo di ogni esame</span></div><div class="list">' + extra.map(s => secRow(s, { tag: true })).join('') + '</div>';
+    h += '<div class="h2"><h2>Se hai tempo</h2><span class="note">il prossimo passo di ogni esame</span></div><div class="list">' + extra.map(s => secRow(s, { tag: true, pin: true })).join('') + '</div>';
   }
   return h;
+}
+function focusCard(id, t, shown) {
+  const e = exam(id), list = sections().filter(s => s.examId === id), lim = UI.more[id] || 3;
+  const open = list.filter(s => !s.done && !shown.has(s.key) && (!s.notBefore || s.notBefore <= t)).slice(0, lim);
+  const items = list.filter(s => (s.done && s.doneAt && dkey(s.doneAt) === t) || open.includes(s));
+  items.forEach(s => shown.add(s.key));
+  const left = list.filter(s => !s.done).length - open.length;
+  let h = '<div class="h2" style="--g:' + esc(e.color) + '"><h2>' + esc(e.name) + '</h2><span>oggi</span><button class="note" data-act="unfocus" data-id="' + esc(id) + '">Togli da oggi</button></div><div class="list">';
+  h += items.length ? items.map(s => secRow(s, { tag: false })).join('') : '<div class="item"><div class="tx"><div class="tt">Niente da fare per questo esame.</div></div></div>';
+  if (left > 0) h += '<button class="showall" data-act="focus-more" data-id="' + esc(id) + '">Mostra altre ' + Math.min(3, left) + '</button>';
+  return h + '</div>';
+}
+function setFocus(id, on) {
+  const t = today(), r = S.days[t] = S.days[t] || {}, f = new Set(r.focus || []);
+  if (on) f.add(id); else f.delete(id);
+  if (f.size) r.focus = Array.from(f); else delete r.focus;
+  save(); render(); toast(on ? exam(id).name + ': in programma oggi' : exam(id).name + ': tolto da oggi');
 }
 function dueGroups(items) {
   const map = new Map(), out = [];
@@ -557,6 +587,12 @@ function groupRow(gr) {
 function goalCard(t, g) {
   const e = exam(g.examId), rec = S.days[t] || {};
   const restDay = !isGoalDay(t);
+  if (rec.off) {
+    const done = slidesOn(t);
+    return '<section class="card goal" id="goal" style="--g:' + esc(e.color) + '"><div class="ex"><span class="dot"></span>' + esc(e.name) + '</div>' +
+      '<div class="rest"><h3>Oggi niente slide</h3><p>Pausa solo per oggi: la serie non si interrompe' + (done ? ' e le ' + done + ' ' + esc(g.unit) + ' fatte restano contate' : '') + '. Domani si riparte da ' + g.target + '.</p>' +
+      '<button class="btn sm" data-act="day-goal">Cambia</button></div></section>';
+  }
   if (restDay && !rec.bonus && !slidesOn(t)) {
     let next = t; for (let i = 0; i < 8; i++) { next = addDays(next, 1); if (isGoalDay(next)) break; }
     const nx = goalSecs().find(s => !s.done);
@@ -564,24 +600,25 @@ function goalCard(t, g) {
       '<div class="rest"><h3>' + (kdate(t).getDay() === 0 ? 'Domenica di pausa' : 'Giorno di pausa') + '</h3><p>' + (nx ? cap(dayLabel(next)) + ' riparti da <b>' + esc(nx.chapter) + ' · ' + esc(nx.title) + '</b>.' : 'Hai finito tutte le slide del piano.') + '</p>' +
       '<button class="btn sm" data-act="bonus">Studio lo stesso</button></div></section>';
   }
-  const done = slidesOn(t), read = readOn(t), won = done >= g.target;
-  const list = todaySecs(t), segs = Math.max(g.target, 1), on = Math.min(done, segs), rd = Math.min(segs - on, read);
+  const target = dayTarget(t), custom = rec.target != null && rec.target !== g.target;
+  const done = slidesOn(t), read = readOn(t), won = done >= target;
+  const list = todaySecs(t), segs = Math.max(target, 1), on = Math.min(done, segs), rd = Math.min(segs - on, read);
   const prevOn = UI.prevOn == null || UI.prevOn > on ? on : UI.prevOn;
   let meter = '<div class="meter" id="meter" data-on="' + on + '" data-rd="' + rd + '" style="grid-template-columns:repeat(' + segs + ',1fr)">';
   for (let i = 0; i < segs; i++) meter += '<i class="' + (i < prevOn ? 'on' : i < prevOn + rd && i >= on ? 'rd' : '') + '"></i>';
   meter += '</div>';
-  const missing = g.target - done;
+  const missing = target - done;
   const nextUp = list.find(s => !s.done);
   let msg;
-  if (won) msg = '<b>Obiettivo raggiunto.</b>' + (done > g.target ? ' ' + (done - g.target) + ' slide in più.' : '') + (restDay ? ' Oggi era un giorno di pausa.' : '');
+  if (won) msg = '<b>Obiettivo raggiunto.</b>' + (done > target ? ' ' + (done - target) + ' slide in più.' : '') + (restDay ? ' Oggi era un giorno di pausa.' : '');
   else msg = 'Mancano <b>' + plural(missing, 'slide', 'slide') + '</b>' + (read ? ' · ' + read + ' già lette, manca lo schema' : '') + (nextUp ? '. Prossima: ' + esc(nextUp.title) : '') + '.';
   let h = '<section class="card goal' + (won ? ' won' : '') + '" id="goal" style="--g:' + esc(e.color) + '">' +
-    '<div class="ex"><span class="dot"></span>' + esc(e.name) + '<span class="r">almeno ' + g.target + ' ' + esc(g.unit) + (restDay ? ' · extra' : '') + '</span></div>' +
-    '<div class="count"><b id="count">' + done + '</b><span>/ ' + g.target + ' ' + esc(g.unit) + '</span>' + (done > g.target ? '<span class="plus">+' + (done - g.target) + '</span>' : '') + '</div>' +
+    '<div class="ex"><span class="dot"></span>' + esc(e.name) + '<span class="r">' + (custom ? 'oggi ' + target + ', di solito ' + g.target : 'almeno ' + target + ' ' + esc(g.unit)) + (restDay ? ' · extra' : '') + '</span></div>' +
+    '<div class="count"><b id="count">' + done + '</b><span>/ ' + target + ' ' + esc(g.unit) + '</span>' + (done > target ? '<span class="plus">+' + (done - target) + '</span>' : '') + '</div>' +
     meter + '<p class="msg">' + msg + '</p>';
   h += list.map(s => secRow(s)).join('');
   if (!list.length) h += '<div class="sec"><div class="ttl">Non ci sono altre slide nel piano per questo esame.</div></div>';
-  h += '<div class="more"><button class="lk g" data-act="next">+ Prendi la prossima sezione</button><button class="lk" data-act="extra">Slide fuori dal piano</button></div>';
+  h += '<div class="more"><button class="lk g" data-act="next">+ Prendi la prossima sezione</button><button class="lk" data-act="extra">Slide fuori dal piano</button><button class="lk" data-act="day-goal">Obiettivo di oggi</button></div>';
   const p = projection();
   if (p && p.rem) h += '<p class="proj">Restano <b>' + p.rem + ' ' + esc(g.unit) + '</b> nel piano: a ' + g.target + ' al giorno finisci <b>' + esc(longDay(p.end)) + '</b>.</p>';
   else if (p) h += '<p class="proj"><b>Hai finito tutte le slide del piano.</b></p>';
@@ -631,7 +668,9 @@ function openExam(id) {
     h += '<details class="chap" style="--g:' + esc(e.color) + '"' + (i === firstOpen ? ' open' : '') + '><summary><span class="nm">' + esc(c.name) + '</span><span class="v' + (d === c.items.length ? ' full' : '') + '">' + d + '/' + c.items.length + '</span>' + ICON.chev + '</summary>' +
       c.items.map(s => secRow(s, { tag: false, group: false })).join('') + '</details>';
   });
-  h += '<div class="set" style="margin-top:18px"><div class="r"><span class="lab">' + (e.paused ? 'In pausa' : 'Attivo') + '<small>' + (e.paused ? 'Non compare nella checklist di oggi' : 'Compare in «Se hai tempo» e nelle scadenze') + '</small></span><button class="btn sm" data-act="pause" data-id="' + esc(id) + '">' + (e.paused ? 'Riattiva' : 'Metti in pausa') + '</button></div></div>';
+  const g0 = goal(), foc = ((S.days[today()] || {}).focus || []).includes(id);
+  const focRow = g0 && g0.examId === id ? '' : '<div class="r"><span class="lab">' + (foc ? 'In programma oggi' : 'Oggi non in programma') + '<small>' + (foc ? 'Le prossime attività sono nella lista di oggi' : 'Mettilo nella lista di oggi con le prossime attività') + '</small></span><button class="btn sm" data-act="' + (foc ? 'unfocus' : 'focus') + '" data-id="' + esc(id) + '">' + (foc ? 'Togli' : 'Metti oggi') + '</button></div>';
+  h += '<div class="set" style="margin-top:18px">' + focRow + '<div class="r"><span class="lab">' + (e.paused ? 'In pausa' : 'Attivo') + '<small>' + (e.paused ? 'Non compare nella checklist di oggi' : 'Compare in «Se hai tempo» e nelle scadenze') + '</small></span><button class="btn sm" data-act="pause" data-id="' + esc(id) + '">' + (e.paused ? 'Riattiva' : 'Metti in pausa') + '</button></div></div>';
   sheet(h, id);
 }
 
@@ -643,7 +682,7 @@ function vAndamento() {
     const mon = addDays(t, -((kdate(t).getDay() + 6) % 7));
     let wk = 0; for (let i = 0; i < 7; i++) wk += slidesOn(addDays(mon, i));
     let tot = 0; for (let k = g.since, i = 0; k <= t && i < 2000; k = addDays(k, 1), i++) tot += slidesOn(k);
-    const wkTarget = g.target * g.days.length;
+    let wkTarget = 0; for (let i = 0; i < 7; i++) { const k = addDays(mon, i); if (isGoalDay(k)) wkTarget += dayTarget(k); }
     h += '<div class="tiles" style="--g:' + esc(exam(g.examId).color) + '"><div class="tile"><b>' + st.cur + '</b><span>' + (st.cur === 1 ? 'giorno' : 'giorni') + ' di fila con l\'obiettivo</span></div>' +
       '<div class="tile"><b>' + wk + '</b><span>' + esc(g.unit) + ' questa settimana su ' + wkTarget + '</span></div>' +
       '<div class="tile"><b>' + st.best + '</b><span>serie migliore</span></div></div>';
@@ -673,7 +712,7 @@ function chart(g) {
     if (st === 'none') { /* prima dell'obiettivo */ }
     else if (st === 'rest') s += '<rect x="' + x + '" y="' + y(g.target * .35) + '" width="' + w + '" height="' + (y(0) - y(g.target * .35)) + '" rx="3" fill="url(#hatch)"/>';
     else s += '<rect x="' + x + '" y="' + y(g.target) + '" width="' + w + '" height="' + (y(0) - y(g.target)) + '" rx="3" fill="var(--track)" opacity=".55"/>';
-    if (v > 0) s += '<rect x="' + x + '" y="' + y(v) + '" width="' + w + '" height="' + Math.max(2, y(0) - y(v)) + '" rx="3" fill="' + col + '"' + (v < g.target ? ' opacity=".55"' : '') + '/>';
+    if (v > 0) s += '<rect x="' + x + '" y="' + y(v) + '" width="' + w + '" height="' + Math.max(2, y(0) - y(v)) + '" rx="3" fill="' + col + '"' + (v < Math.max(1, dayTarget(k)) ? ' opacity=".55"' : '') + '/>';
     s += '<text class="lab" x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + WD1[kdate(k).getDay()] + '</text>';
   });
   s += '<line x1="0" x2="' + (W - gut + 2) + '" y1="' + y(g.target) + '" y2="' + y(g.target) + '" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="4 4"/>';
@@ -715,6 +754,27 @@ function saveGoal() {
   S.goal = cleanGoal({ examId: ex, target: n, unit: old ? old.unit : 'slide', days, since: old && old.examId === ex ? old.since : today() });
   delete (S.days[today()] || {}).deal;
   save(); closeSheet(); render(); toast('Obiettivo salvato');
+}
+function openDayGoal() {
+  const g = goal(); if (!g) return;
+  const t = today(), r = S.days[t] || {}, cur = r.off ? 0 : dayTarget(t);
+  const opts = [0, 10, 15, 20, g.target].filter((v, i, a) => a.indexOf(v) === i);
+  sheet('<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>Obiettivo di oggi</h2></div><div class="sett">' +
+    '<p class="small" style="margin:6px 2px 0">Vale solo per oggi: da domani torna ' + g.target + ' ' + esc(g.unit) + '. Se arrivi all\'obiettivo di oggi la serie continua; con la pausa resta com\'è.</p>' +
+    '<div class="quick" style="grid-template-columns:repeat(' + opts.length + ',1fr)">' + opts.map(n => '<button data-act="dg" data-n="' + n + '"' + (n === cur ? ' class="on"' : '') + '>' + (n === 0 ? 'Pausa' : n) + '</button>').join('') + '</div>' +
+    '<div class="set"><div class="r"><span class="lab">Un altro numero</span><input class="num" id="dg-n" type="number" inputmode="numeric" min="1" max="500" value="' + (cur || '') + '"></div></div>' +
+    '<div style="margin:22px 0"><button class="btn pri wide" data-act="dg-save">Salva</button></div></div>', 'daygoal');
+}
+function setDayTarget(n) {
+  const g = goal(); if (!g) return;
+  const t = today(), r = S.days[t] = S.days[t] || {}, before = slidesOn(t) >= dayTarget(t);
+  delete r.deal;
+  if (n <= 0) { r.off = true; delete r.target; }
+  else { delete r.off; if (n === g.target) delete r.target; else r.target = Math.min(500, n); }
+  save(); closeSheet(); UI.prevOn = null;
+  if (n > 0 && !before && slidesOn(t) >= n) UI.celebrate = true;
+  render();
+  toast(n <= 0 ? 'Oggi pausa dalle slide: la serie resta com\'è' : 'Obiettivo di oggi: ' + n + ' ' + g.unit);
 }
 function openExtra() {
   const g = goal(); if (!g) return;
@@ -778,7 +838,8 @@ function toggle(id) {
   else { t.status = 'done'; t.doneAt = Date.now(); haptic(9); }
   dirty(); save();
   const after = g ? slidesOn(k) : 0;
-  if (g && before < g.target && after >= g.target) { UI.celebrate = true; haptic([12, 60, 18]); setTimeout(() => toast('Obiettivo di oggi raggiunto: ' + after + ' ' + g.unit), 350); }
+  const tgt = g ? dayTarget(k) : 0;
+  if (g && tgt > 0 && before < tgt && after >= tgt) { UI.celebrate = true; haptic([12, 60, 18]); setTimeout(() => toast('Obiettivo di oggi raggiunto: ' + after + ' ' + g.unit), 350); }
   render();
 }
 function takeNext() {
@@ -794,7 +855,7 @@ const ACT = {
   next: () => takeNext(),
   extra: () => openExtra(),
   'extra-add': el => { const i = $('#x-n'); i.value = (+i.value || 0) + +el.dataset.n; haptic(6); },
-  'extra-save': () => { const k = today(), n = Math.round(+$('#x-n').value || 0); S.days[k] = Object.assign(S.days[k] || {}, { extra: n }); if (!n) delete S.days[k].extra; const g = goal(), before = g ? slidesOn(k) : 0; save(); closeSheet(); if (g && slidesOn(k) >= g.target && before < g.target) UI.celebrate = true; render(); },
+  'extra-save': () => { const k = today(), n = Math.round(+$('#x-n').value || 0); S.days[k] = Object.assign(S.days[k] || {}, { extra: n }); if (!n) delete S.days[k].extra; const g = goal(), before = g ? slidesOn(k) : 0; save(); closeSheet(); if (g && dayTarget(k) > 0 && slidesOn(k) >= dayTarget(k) && before < dayTarget(k)) UI.celebrate = true; render(); },
   bonus: () => { const k = today(); S.days[k] = Object.assign(S.days[k] || {}, { bonus: true }); delete S.days[k].deal; save(); render(); },
   alldue: () => { UI.allDue = true; render(); },
   grp: el => { const k = el.dataset.k; UI.open[k] = !UI.open[k]; render(); },
@@ -805,6 +866,12 @@ const ACT = {
   'goal-edit': () => openGoal(),
   gday: el => el.classList.toggle('on'),
   'goal-save': () => saveGoal(),
+  'day-goal': () => openDayGoal(),
+  dg: el => setDayTarget(+el.dataset.n),
+  'dg-save': () => { const n = Math.round(+$('#dg-n').value); if (!(n >= 1)) { toast('Scrivi quante slide, oppure scegli Pausa'); return; } setDayTarget(n); },
+  focus: el => setFocus(el.dataset.id, true),
+  unfocus: el => setFocus(el.dataset.id, false),
+  'focus-more': el => { const id = el.dataset.id; UI.more[id] = (UI.more[id] || 3) + 3; render(); },
   'intro-ok': () => { S.intro = true; save(); render(); },
   'upd-check': () => checkUpdates(true),
   code: () => openCode(),
@@ -929,6 +996,13 @@ function applyPkg(st, p) {
         else if (o.op === 'todo' && t.status !== 'todo') { t.status = 'todo'; t.doneAt = null; n++; }
         else if (o.op === 'cancel' && t.status === 'todo') { t.status = 'cancelled'; n++; }
       }
+    } else if (o.op === 'day' && isDate(o.date) && o.set && typeof o.set === 'object') {
+      const r = st.days[o.date] = st.days[o.date] || {};
+      if ('off' in o.set) { if (o.set.off) { r.off = true; delete r.target; } else delete r.off; }
+      if ('target' in o.set) { if (o.set.target == null) delete r.target; else { r.target = Math.max(1, Math.min(500, Math.round(+o.set.target))); delete r.off; } }
+      if (Array.isArray(o.set.focus)) { if (o.set.focus.length) r.focus = o.set.focus.map(String); else delete r.focus; }
+      if (Array.isArray(o.set.addFocus)) r.focus = Array.from(new Set((r.focus || []).concat(o.set.addFocus.map(String))));
+      delete r.deal; n++;
     } else if (o.op === 'goal') {
       st.goal = o.set === null ? null : cleanGoal(Object.assign({}, st.goal || {}, o.set || {})); n++;
     } else if (o.op === 'move') {

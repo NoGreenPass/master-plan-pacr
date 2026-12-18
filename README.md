@@ -7,7 +7,7 @@ Il piano di studio come checklist del giorno, installabile sul telefono.
 - **Andamento:** giorni di fila con l'obiettivo, slide della settimana, grafico delle ultime due settimane e data prevista di fine.
 - **Dati:** restano solo sul dispositivo (localStorage). Al primo avvio la checklist nasce dal piano già salvato dalla versione precedente, che resta intatto. Il repository contiene solo il codice dell'app, nessun dato personale.
 - **dati.enc:** backup cifrato (PBKDF2-SHA256 600k, AES-GCM-256) che si apre solo con il codice, che non è nel repository.
-- **aggiornamenti3.enc:** aggiornamenti della checklist, cifrati allo stesso modo (esami, attività, fatto/da fare, obiettivo). Con il codice salvato l'app li applica appena si apre e dice cosa è cambiato, con «Annulla». `aggiornamenti.enc` e `aggiornamenti2.enc` restano per le versioni precedenti dell'app.
+- **aggiornamenti4.enc:** aggiornamenti della checklist, cifrati allo stesso modo (esami, attività, fatto/da fare, obiettivo). Con il codice salvato l'app li applica appena si apre, rifà la lista di oggi e dice cosa è cambiato, con «Annulla». Un pacchetto può chiedere una versione minima dell'app (`minApp`): finché l'app non è aggiornata, aspetta. `aggiornamenti.enc`, `aggiornamenti2.enc` e `aggiornamenti3.enc` restano per le versioni precedenti dell'app.
 - **Offline:** dopo la prima apertura funziona anche senza connessione.
 
 Font: Barlow e Barlow Condensed (SIL Open Font License), testo della licenza in `LICENSES.txt`.

@@ -238,7 +238,8 @@ nav.tabs button.on svg.i { color: var(--g); }
  * I dati restano solo sul telefono (localStorage). Nel codice pubblico non ci sono dati personali:
  * esami, attività e obiettivi arrivano dal piano già salvato, da dati.enc o dagli aggiornamenti cifrati. */
 const NEW_KEY = 'pacr-checklist:v1', OLD_KEY = 'pacr-masterplan:v1', CODE_KEY = 'pacr-code', SEEN_KEY = 'pacr-upd3-seen';
-const UPD_FILE = 'aggiornamenti3.enc', DATA_FILE = 'dati.enc';
+// aggiornamenti3.enc resta per la versione del 18 dicembre mattina; questa legge aggiornamenti4.enc.
+const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 2;
 const DAY = 86400000;
 const PACR = { 'Lettura': 0, 'Lettura e Schema': 0, 'Schema': 1, 'Esercizi': 2, 'Testing': 3, 'Ripasso': 4 };
 const WD1 = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
@@ -334,7 +335,11 @@ function save() {
 const RANGE = /(?:^|[\s.,:;(])(?:pp?\.?|pag\.?|pagine|slides?)\s*(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?(?![\d])/i;
 function parseContent(content) {
   const c = String(content || '').trim(), m = RANGE.exec(c);
-  if (!m) return { chapter: c.replace(/[\s.,:;–—-]+$/, ''), title: '', a: null, b: null, slides: 0 };
+  if (!m) {
+    const pre = /^((?:Lab|Cap\.?|Capitolo|Lezione|Lecture)\s*\d+)\.?\s+(.+)$/i.exec(c);
+    if (pre) return { chapter: pre[1], title: pre[2].trim(), a: null, b: null, slides: 0 };
+    return { chapter: c.replace(/[\s.,:;–—-]+$/, ''), title: '', a: null, b: null, slides: 0 };
+  }
   const a = +m[1], b = m[2] ? +m[2] : a, lead = m[0].length - m[0].trimStart().length;
   return { chapter: c.slice(0, m.index + lead).replace(/[\s.,:;–—-]+$/, '').trim(), title: c.slice(m.index + m[0].length).replace(/^[\s.,:;–—-]+/, '').trim(),
     a, b, slides: b >= a ? b - a + 1 : 0 };
@@ -366,7 +371,8 @@ function sections() {
     const rd = s.steps.find(t => t.activity === 'Lettura' || t.activity === 'Lettura e Schema');
     s.readAt = rd && rd.status === 'done' ? (rd.doneAt || 0) : null;
     s.minutes = s.steps.filter(t => t.status !== 'done').reduce((n, t) => n + t.duration, 0);
-    if (s.pacr && !s.title) s.title = s.a ? (s.a === s.b ? 'Slide ' + s.a : 'Slide ' + s.a + '–' + s.b) : s.steps[0].activity === 'Testing' ? 'Test del capitolo' : s.steps[0].activity;
+    if (s.pacr && !s.title) s.title = s.a ? (s.a === s.b ? 'Slide ' + s.a : 'Slide ' + s.a + '–' + s.b) : s.steps[0].activity === 'Testing' ? 'Test del capitolo' : (s.chapter || s.steps[0].activity);
+    if (s.pacr && s.title === s.chapter) s.chapter = '';
   }
   SEC = list;
   return list;
@@ -615,7 +621,7 @@ function vEsami() {
 function openExam(id) {
   const e = exam(id), st = examStats(id);
   const chapters = [];
-  for (const s of st.list) { let c = chapters.find(x => x.name === (s.pacr ? s.chapter : (s.group || 'Attività'))); if (!c) chapters.push(c = { name: s.pacr ? s.chapter : (s.group || 'Attività'), items: [] }); c.items.push(s); }
+  for (const s of st.list) { const nm = s.group || (s.pacr ? (s.chapter || s.title) : 'Attività'); let c = chapters.find(x => x.name === nm); if (!c) chapters.push(c = { name: nm, items: [] }); c.items.push(s); }
   const firstOpen = chapters.findIndex(c => c.items.some(s => !s.done));
   let h = '<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>' + esc(e.name) + '</h2></div>';
   h += '<div class="exc" style="--g:' + esc(e.color) + ';cursor:default"><div class="top"><span class="nm" style="font-size:19px">' + st.secsDone + ' di ' + st.secs + ' sezioni fatte</span><span class="pc">' + st.pct + '%</span></div><div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
@@ -866,7 +872,7 @@ async function checkUpdates(manual) {
     if (!ids.length) { if (manual) toast('Nessun aggiornamento nuovo'); return; }
     const code = savedCode();
     if (!code) { if (manual) openCode(); return; }
-    const pkgs = (JSON.parse(await openBox(box, code)).packages || []).filter(p => p && ids.includes(String(p.id)));
+    const pkgs = (JSON.parse(await openBox(box, code)).packages || []).filter(p => p && ids.includes(String(p.id)) && (+p.minApp || 1) <= APP_PKG);
     const seen = seenIds(), todo = pkgs.filter(p => manual || !seen.includes(String(p.id)));
     if (!todo.length) { if (manual) toast('Nessun aggiornamento nuovo'); return; }
     applyUpdates(todo);
@@ -876,6 +882,7 @@ async function checkUpdates(manual) {
 }
 function applyUpdates(pkgs) {
   const before = JSON.stringify(S), titles = [];
+  if (S.days[today()]) delete S.days[today()].deal;
   for (const p of pkgs) {
     const n = applyPkg(S, p);
     S.applied.push({ id: String(p.id), title: String(p.title || ''), at: Date.now(), n });
@@ -912,10 +919,13 @@ function applyPkg(st, p) {
     } else if (o.op === 'task' && o.id) {
       const t = st.tasks.find(x => x.id === String(o.id));
       if (t) { Object.assign(t, cleanTask(Object.assign({}, t, pick(o.set, TASK_FIELDS)))); n++; }
+    } else if (o.op === 'set' && o.set && typeof o.set === 'object') {
+      for (const t of targets(st, o)) { Object.assign(t, cleanTask(Object.assign({}, t, pick(o.set, TASK_FIELDS)))); n++; }
     } else if (o.op === 'done' || o.op === 'todo' || o.op === 'cancel') {
-      const at = isDate(o.at) ? kdate(o.at).getTime() + 6 * 3600000 : Date.now();
+      const at = o.at === null ? null : isDate(o.at) ? (o.at === today() ? Date.now() : kdate(o.at).getTime()) : (+o.at > 0 ? +o.at : Date.now());
       for (const t of targets(st, o)) {
         if (o.op === 'done' && t.status !== 'done') { t.status = 'done'; t.doneAt = at; n++; }
+        else if (o.op === 'done' && o.force) { t.doneAt = at; n++; }
         else if (o.op === 'todo' && t.status !== 'todo') { t.status = 'todo'; t.doneAt = null; n++; }
         else if (o.op === 'cancel' && t.status === 'todo') { t.status = 'cancelled'; n++; }
       }

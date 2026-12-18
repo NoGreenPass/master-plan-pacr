@@ -1,5 +1,5 @@
 // Master plan — service worker: funziona offline e prende la versione nuova appena c'è rete.
-const VERSION = 'pacr-v6';
+const VERSION = 'pacr-v7';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon-32.png',

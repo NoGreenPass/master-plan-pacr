@@ -162,6 +162,9 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .exc .st b { color: var(--ink); font-weight: 600; }
 .exc .nx { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .exc .nx b { color: var(--ink); font-weight: 600; }
+.dl b { color: var(--ink); font-weight: 600; }
+.dl.soon b { color: var(--late); }
+.dlp { margin: 0 2px 6px; font-size: 14px; color: var(--ink-2); }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-left: 6px; }
 .chip.g { background: color-mix(in srgb, var(--g) 16%, transparent); color: var(--g); }
 .paused { opacity: .6; }
@@ -204,6 +207,7 @@ details.chap[open] summary svg.i { transform: rotate(90deg); }
 .sett h3 { margin: 24px 2px 6px; font: 600 19px/1.1 var(--font-c); }
 .inp { width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 17px; outline: none; }
 .inp:focus { border-color: var(--ink-3); }
+.inp.date { width: 158px; height: 44px; padding: 0 10px; font-size: 15px; }
 .num { width: 78px; height: 42px; text-align: center; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font: 700 22px var(--font-c); }
 .daysel { display: flex; gap: 6px; flex-wrap: wrap; }
 .daysel button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; font: 600 15px var(--font-c); color: var(--ink-2); }
@@ -243,7 +247,7 @@ nav.tabs button.on svg.i { color: var(--g); }
  * esami, attività e obiettivi arrivano dal piano già salvato, da dati.enc o dagli aggiornamenti cifrati. */
 const NEW_KEY = 'pacr-checklist:v1', OLD_KEY = 'pacr-masterplan:v1', CODE_KEY = 'pacr-code', SEEN_KEY = 'pacr-upd3-seen';
 // aggiornamenti3.enc resta per la versione del 18 dicembre mattina; questa legge aggiornamenti4.enc.
-const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 4;
+const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 5;
 const DAY = 86400000;
 const PACR = { 'Lettura': 0, 'Lettura e Schema': 0, 'Schema': 1, 'Esercizi': 2, 'Testing': 3, 'Ripasso': 4 };
 const WD1 = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
@@ -272,6 +276,12 @@ const F = { day: fmt({ weekday: 'long', day: 'numeric', month: 'long' }), short:
   wd: fmt({ weekday: 'long' }), dm: fmt({ day: 'numeric', month: 'long' }), time: fmt({ hour: '2-digit', minute: '2-digit' }) };
 const longDay = k => { const d = between(today(), k); return d >= 0 && d < 7 ? dayLabel(k) : F.day.format(kdate(k)); };
 const dayLabel = k => { const d = between(today(), k); return d === 0 ? 'oggi' : d === 1 ? 'domani' : d === -1 ? 'ieri' : d > 1 && d < 7 ? F.wd.format(kdate(k)) : F.short.format(kdate(k)); };
+// Data dell'esame o della consegna: «Consegna giovedì 14 gennaio · tra 21 giorni».
+function dateLine(e) {
+  const d = between(today(), e.date);
+  const rel = d === 0 ? 'oggi' : d === 1 ? 'domani' : d === -1 ? 'ieri' : d > 0 ? 'tra ' + d + ' giorni' : -d + ' giorni fa';
+  return '<span class="dl' + (d >= 0 && d <= 3 ? ' soon' : '') + '">' + esc(e.dateLabel || 'Esame') + ' <b>' + esc(F.day.format(kdate(e.date))) + '</b> · ' + rel + '</span>';
+}
 const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* niente */ } };
 
 /* ---------- stato ---------- */
@@ -289,7 +299,7 @@ function cleanTask(t) {
 }
 function cleanExam(e) {
   return { id: String(e.id), name: String(e.name || 'Esame'), short: String(e.short || e.name || '').slice(0, 14),
-    color: /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#5F6B85', date: isDate(e.date) ? e.date : isDate(e.exam) ? e.exam : null, paused: !!e.paused, daily: !!e.daily };
+    color: /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#5F6B85', date: isDate(e.date) ? e.date : isDate(e.exam) ? e.exam : null, dateLabel: e.dateLabel ? String(e.dateLabel).slice(0, 20) : '', paused: !!e.paused, daily: !!e.daily };
 }
 function cleanGoal(g) {
   if (!g || !g.examId) return null;
@@ -562,7 +572,7 @@ function focusCard(id, t, shown) {
   const items = list.filter(s => (s.done && s.doneAt && dkey(s.doneAt) === t) || open.includes(s));
   items.forEach(s => shown.add(s.key));
   const left = list.filter(s => !s.done).length - open.length;
-  let h = '<div class="h2" style="--g:' + esc(e.color) + '"><h2>' + esc(e.name) + '</h2><span>' + (e.daily ? 'ogni giorno' : 'oggi') + '</span><button class="note" data-act="unfocus" data-id="' + esc(id) + '">Togli da oggi</button></div><div class="list">';
+  let h = '<div class="h2" style="--g:' + esc(e.color) + '"><h2>' + esc(e.name) + '</h2><span>' + (e.daily ? 'ogni giorno' : 'oggi') + '</span><button class="note" data-act="unfocus" data-id="' + esc(id) + '">Togli da oggi</button></div>' + (e.date ? '<p class="dlp">' + dateLine(e) + '</p>' : '') + '<div class="list">';
   h += items.length ? items.map(s => secRow(s, { tag: false })).join('') : '<div class="item"><div class="tx"><div class="tt">Niente da fare per questo esame.</div></div></div>';
   if (left > 0) h += '<button class="showall" data-act="focus-more" data-id="' + esc(id) + '">Mostra altre ' + Math.min(3, left) + '</button>';
   return h + '</div>';
@@ -573,6 +583,12 @@ function setFocus(id, on) {
   if (f.size) r.focus = Array.from(f); else delete r.focus;
   if (hide.size) r.hide = Array.from(hide); else delete r.hide;
   save(); render(); toast(on ? e.name + ': in programma oggi' : e.name + (e.daily ? ': tolto solo per oggi' : ': tolto da oggi'));
+}
+function setExamDate(id, v) {
+  const e = S.exams.find(x => x.id === id); if (!e) return;
+  if (v && (!isDate(v) || v < '2020-01-01')) return; // da tastiera: anno ancora incompleto
+  e.date = v || null; save(); render();
+  toast(e.name + ': ' + (v ? (e.dateLabel || 'Esame').toLowerCase() + ' ' + F.day.format(kdate(v)) : 'data tolta'));
 }
 function setDaily(id, on) {
   const e = S.exams.find(x => x.id === id); if (!e) return;
@@ -637,6 +653,7 @@ function goalCard(t, g) {
   const p = projection();
   if (p && p.rem) h += '<p class="proj">Restano <b>' + p.rem + ' ' + esc(g.unit) + '</b> nel piano: a ' + g.target + ' al giorno finisci <b>' + esc(longDay(p.end)) + '</b>.</p>';
   else if (p) h += '<p class="proj"><b>Hai finito tutte le slide del piano.</b></p>';
+  if (e.date) h += '<p class="proj">' + dateLine(e) + '</p>';
   return h + '</section>';
 }
 function setupCard() {
@@ -665,7 +682,7 @@ function vEsami() {
       (st.next ? '<div class="nx">Prossimo: <b>' + esc(st.next.pacr ? st.next.chapter + ' · ' + st.next.title : st.next.title) + '</b></div>' : '<div class="nx"><b>Tutto fatto.</b></div>') +
       (st.due ? '<div class="nx">' + dueLabel(st.due) + '</div>' : '') +
       (p && p.rem ? '<div class="nx">Al ritmo di ' + g.target + ' al giorno finisci ' + esc(longDay(p.end)) + '</div>' : '') +
-      (e.date ? '<div class="nx">Esame ' + esc(dayLabel(e.date)) + ' · tra ' + plural(between(today(), e.date), 'giorno', 'giorni') + '</div>' : '') +
+      (e.date ? '<div class="nx">' + dateLine(e) + '</div>' : '') +
       '</button>';
   }
   return h;
@@ -677,7 +694,7 @@ function openExam(id) {
   const firstOpen = chapters.findIndex(c => c.items.some(s => !s.done));
   let h = '<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>' + esc(e.name) + '</h2></div>';
   h += '<div class="exc" style="--g:' + esc(e.color) + ';cursor:default"><div class="top"><span class="nm" style="font-size:19px">' + st.secsDone + ' di ' + st.secs + ' sezioni fatte</span><span class="pc">' + st.pct + '%</span></div><div class="bar"><i style="width:' + st.pct + '%"></i></div>' +
-    '<div class="st">' + (st.slides ? '<b>' + st.slidesDone + '</b> di ' + st.slides + ' slide · ' : '') + 'restano ' + hours(st.minutes) + ' di lavoro</div></div>';
+    '<div class="st">' + (st.slides ? '<b>' + st.slidesDone + '</b> di ' + st.slides + ' slide · ' : '') + 'restano ' + hours(st.minutes) + ' di lavoro</div>' + (e.date ? '<div class="nx">' + dateLine(e) + '</div>' : '') + '</div>';
   chapters.forEach((c, i) => {
     const d = c.items.filter(s => s.done).length;
     h += '<details class="chap" style="--g:' + esc(e.color) + '"' + (i === firstOpen ? ' open' : '') + '><summary><span class="nm">' + esc(c.name) + '</span><span class="v' + (d === c.items.length ? ' full' : '') + '">' + d + '/' + c.items.length + '</span>' + ICON.chev + '</summary>' +
@@ -686,7 +703,8 @@ function openExam(id) {
   const g0 = goal(), foc = focusOn(today()).includes(id), hid = ((S.days[today()] || {}).hide || []).includes(id);
   const dailyRow = '<div class="r"><span class="lab">' + (e.daily ? 'Nella lista di ogni giorno' : 'Non è nella lista di ogni giorno') + '<small>' + (e.daily ? 'Ogni giorno in Oggi trovi le prossime attività' : 'Tienilo fisso: ogni giorno in Oggi trovi le prossime attività') + '</small></span><button class="btn sm" data-act="' + (e.daily ? 'daily-off' : 'daily-on') + '" data-id="' + esc(id) + '">' + (e.daily ? 'Togli' : 'Tienilo fisso') + '</button></div>';
   const focRow = g0 && g0.examId === id ? '' : dailyRow + '<div class="r"><span class="lab">' + (foc ? 'In programma oggi' : 'Oggi non in programma') + '<small>' + (foc ? 'Le prossime attività sono nella lista di oggi' : hid ? 'Tolto solo per oggi: domani torna nella lista' : 'Mettilo nella lista di oggi con le prossime attività') + '</small></span><button class="btn sm" data-act="' + (foc ? 'unfocus' : 'focus') + '" data-id="' + esc(id) + '">' + (foc ? 'Togli' : 'Metti oggi') + '</button></div>';
-  h += '<div class="set" style="margin-top:18px">' + focRow + '<div class="r"><span class="lab">' + (e.paused ? 'In pausa' : 'Attivo') + '<small>' + (e.paused ? 'Non compare nella checklist di oggi' : 'Compare in «Se hai tempo» e nelle scadenze') + '</small></span><button class="btn sm" data-act="pause" data-id="' + esc(id) + '">' + (e.paused ? 'Riattiva' : 'Metti in pausa') + '</button></div></div>';
+  const dateRow = '<div class="r"><span class="lab">' + esc(e.dateLabel || 'Esame') + '<small>' + (e.date ? 'Tocca la data per cambiarla' : 'Metti la data e vedi quanti giorni mancano') + '</small></span><input class="inp date" type="date" min="2020-01-01" data-change="exam-date" data-id="' + esc(id) + '" value="' + esc(e.date || '') + '" aria-label="Data"></div>';
+  h += '<div class="set" style="margin-top:18px">' + dateRow + focRow + '<div class="r"><span class="lab">' + (e.paused ? 'In pausa' : 'Attivo') + '<small>' + (e.paused ? 'Non compare nella checklist di oggi' : 'Compare in «Se hai tempo» e nelle scadenze') + '</small></span><button class="btn sm" data-act="pause" data-id="' + esc(id) + '">' + (e.paused ? 'Riattiva' : 'Metti in pausa') + '</button></div></div>';
   sheet(h, id);
 }
 
@@ -902,7 +920,11 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el, e); }
 });
-document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.change === 'import' && el.files && el.files[0]) importFile(el.files[0]); });
+document.addEventListener('change', e => {
+  const el = e.target, c = el.dataset && el.dataset.change;
+  if (c === 'import' && el.files && el.files[0]) importFile(el.files[0]);
+  else if (c === 'exam-date') setExamDate(el.dataset.id, el.value);
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); if (e.key === 'Enter' && e.target.id === 'code-in') submitCode(); });
 
 /* ---------- backup ---------- */
@@ -994,7 +1016,7 @@ function applyPkg(st, p) {
     if (o.op === 'exam' && o.id) {
       let e = st.exams.find(x => x.id === String(o.id));
       if (!e) { e = cleanExam({ id: o.id, name: (o.set && o.set.name) || 'Esame' }); st.exams.push(e); }
-      Object.assign(e, cleanExam(Object.assign({}, e, pick(o.set, ['name', 'short', 'color', 'date', 'paused', 'daily'])))); n++;
+      Object.assign(e, cleanExam(Object.assign({}, e, pick(o.set, ['name', 'short', 'color', 'date', 'dateLabel', 'paused', 'daily'])))); n++;
     } else if (o.op === 'tasks' && Array.isArray(o.items)) {
       let at = st.tasks.length;
       if (o.after) { const i = st.tasks.findIndex(t => t.id === String(o.after)); if (i >= 0) at = i + 1; }

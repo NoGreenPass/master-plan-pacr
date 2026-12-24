@@ -3,7 +3,7 @@
 Il piano di studio come checklist del giorno, installabile sul telefono.
 
 - **Oggi:** l'obiettivo fisso (per esempio almeno 25 slide di un esame dal lunedì al sabato) con le sezioni del piano da fare, in ordine, fino ad arrivarci; ogni sezione ha i suoi passi (Lettura, Schema). Sotto, le scadenze vicine o passate, raggruppate, e il prossimo passo di ogni altro esame.
-- **Esami:** avanzamento di ogni esame, capitolo per capitolo, con tutte le attività da spuntare. Un esame si può mettere in programma solo oggi, tenere nella lista di ogni giorno (con «Togli da oggi» per saltare un giorno) o mettere in pausa.
+- **Esami:** avanzamento di ogni esame, capitolo per capitolo, con tutte le attività da spuntare. Un esame si può mettere in programma solo oggi, tenere nella lista di ogni giorno (con «Togli da oggi» per saltare un giorno) o mettere in pausa. Ogni esame può avere una data (esame o consegna): si mette dalla scheda e in Oggi si vede quanti giorni mancano.
 - **Andamento:** giorni di fila con l'obiettivo, slide della settimana, grafico delle ultime due settimane e data prevista di fine.
 - **Dati:** restano solo sul dispositivo (localStorage). Al primo avvio la checklist nasce dal piano già salvato dalla versione precedente, che resta intatto. Il repository contiene solo il codice dell'app, nessun dato personale.
 - **dati.enc:** backup cifrato (PBKDF2-SHA256 600k, AES-GCM-256) che si apre solo con il codice, che non è nel repository.

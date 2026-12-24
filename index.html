@@ -15,15 +15,15 @@
 @font-face { font-family: "Mona"; src: url(mona-sans-latin.woff2) format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
 :root {
   /* la notte dell'icona, sempre scura; sotto, la carta (chiara o scura) */
-  --night: #0A101E; --n2: #121C34; --n3: #1F2D50; --n4: #2A3A63; --nk: #F4F7FD; --nk2: #AEBAD3; --nk3: #7685A6;
-  --paper: #FFFFFF; --tint: #F2F4F9; --tint2: #E6EAF3; --ink: #0E1728; --ink2: #535E78; --ink3: #848FA7; --line: #E9ECF3;
+  --night: #0A101E; --n2: #121C34; --n3: #1F2D50; --n4: #2A3A63; --nk: #F4F7FD; --nk2: #AEBAD3; --nk3: #8795B6;
+  --paper: #FFFFFF; --tint: #F2F4F9; --tint2: #E6EAF3; --ink: #0E1728; --ink2: #535E78; --ink3: #6B7690; --line: #E9ECF3;
   --late: #CF3A29; --bar: rgba(18,28,52,.94);
   --g: #D98E04; --gh: #FFCB66; --gd: #7A4E00; --gf: #F6B02A; --go: #281900; --gt: var(--gd);
   --font: "Mona", system-ui, sans-serif;
 }
 [style*="--g:"] { --gt: var(--gd); }
 @media (prefers-color-scheme: dark) {
-  :root { --night: #070C17; --n2: #101A31; --paper: #111A2F; --tint: #1A2541; --tint2: #243153; --ink: #F0F4FC; --ink2: #A9B4CC; --ink3: #7583A1; --line: #212D4A;
+  :root { --night: #070C17; --n2: #101A31; --paper: #111A2F; --tint: #1A2541; --tint2: #243153; --ink: #F0F4FC; --ink2: #A9B4CC; --ink3: #8794B2; --line: #212D4A;
     --late: #FF8272; --bar: rgba(35,48,82,.94); --gt: var(--gh); }
   [style*="--g:"] { --gt: var(--gh); }
   .sec.now, .cd { background: color-mix(in oklab, var(--g) 7%, var(--tint)) !important; }
@@ -232,7 +232,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .exrow .nm { width: 26%; font-weight: 620; font-size: 15.5px; }
 .bar { flex: 1; height: 10px; border-radius: 5px; background: color-mix(in oklab, var(--g) 18%, var(--paper)); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 5px; background: var(--gf); }
-.exrow .v { width: 46px; text-align: right; font: 640 15.5px/1 var(--font); font-variant-numeric: tabular-nums; }
+.exrow .v { width: 46px; text-align: right; font: 640 15.5px/1 var(--font); }
 .exrow.paused { opacity: .5; }
 
 /* ---------- pannelli ---------- */
@@ -250,7 +250,7 @@ details.chap:first-of-type { border-top: 0; }
 details.chap summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 17px 0; cursor: pointer; }
 details.chap summary::-webkit-details-marker { display: none; }
 details.chap summary .nm { flex: 1; min-width: 0; font-weight: 680; font-size: 17px; line-height: 1.28; letter-spacing: -.01em; }
-details.chap summary .v { font: 620 15px/1 var(--font); color: var(--ink3); font-variant-numeric: tabular-nums; }
+details.chap summary .v { font: 620 15px/1 var(--font); color: var(--ink3); }
 details.chap summary .v.full { color: var(--gt); }
 details.chap summary svg.i { transition: transform .18s; color: var(--ink3); }
 details.chap[open] summary svg.i { transform: rotate(90deg); }
@@ -368,7 +368,7 @@ function tones(hex) {
   const C = Math.hypot(A, B), h = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360, yellow = C > .06 && h > 58 && h < 130;
   const lch = (L, c) => 'oklch(' + L + ' ' + c.toFixed(3) + ' ' + h.toFixed(1) + ')';
   return TONES[hex] = '--g:' + hex + ';--gh:' + lch(yellow ? .87 : .8, Math.min(C, .14)) + ';--gd:' + lch(.44, Math.min(C, .13)) +
-    ';--gf:' + lch(yellow ? .8 : .585, Math.min(yellow ? .165 : .19, C * 1.04)) + ';--go:' + (yellow ? lch(.24, .05) : '#FFFFFF');
+    ';--gf:' + lch(yellow ? .8 : h > 130 && h < 215 ? .545 : .585, Math.min(yellow ? .165 : .19, C * 1.04)) + ';--go:' + (yellow ? lch(.24, .05) : '#FFFFFF');
 }
 const gs = e => tones(/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#5F6B85');
 /* Anello di tacche, come nell'icona: una tacca per slide (o per attività); oltre 60 le tacche diventano 50 parti uguali. */
@@ -580,7 +580,7 @@ function examStats(id) {
     pct: steps.length ? Math.round(stepsDone / steps.length * 100) : 0
   };
 }
-const hours = m => m < 60 ? m + ' min' : (Math.round(m / 6) / 10).toString().replace('.', ',') + ' h';
+const hours = m => m < 60 ? m + '\u00a0min' : (Math.round(m / 6) / 10).toString().replace('.', ',') + '\u00a0h';
 
 /* ---------- componenti ---------- */
 function dueLabel(due) {

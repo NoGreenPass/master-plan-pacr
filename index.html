@@ -228,6 +228,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .rv.on b, .rv.on .x { color: var(--ink3); }
 .sec.now.revs { padding-bottom: 12px; } .sec.now.revs .ds { margin-bottom: 12px; } .sec.now .rvs { border-radius: 20px; background: var(--paper); padding: 2px 16px 2px 14px; }
 .sec.done .rvs { padding: 0 0 8px 36px; }
+.sec.now + .sec.done .dn { border-top: 0; }
 .two { display: flex; justify-content: center; gap: 10px; }
 .goal.cald h2 { font-size: 22px; } .goal p.dl { text-wrap: balance; } .goal .msg:empty { display: none; }
 .goal p.dl.soon b { color: var(--gh) !important; }
@@ -959,7 +960,7 @@ function setupHero() {
 function noteHtml(note) {
   return note.split('\n').map(l => {
     const m = /^Appelli:\s*(.+)$/.exec(l);
-    return m ? '<span class="aps"><span>Dagli appelli</span>' + m[1].split(/\s*,\s*/).map(x => '<i>' + esc(x) + '</i>').join('') + '</span>' : '<span>' + esc(l) + '</span>';
+    return m ? '<span class="aps"><span>Un esercizio dagli appelli</span>' + m[1].split(/\s*,\s*/).map(x => '<i>' + esc(x) + '</i>').join('') + '</span>' : '<span>' + esc(l) + '</span>';
   }).join(' ');
 }
 function stepLine(t, hint) {

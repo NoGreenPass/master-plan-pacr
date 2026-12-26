@@ -195,68 +195,6 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .btn.wide { width: 100%; min-height: 56px; border-radius: 28px; font-size: 17px; }
 .btn:active, .lk:active, .pin:active { transform: scale(.97); }
 
-/* ---------- calendario: lezioni, prove, ripassi ---------- */
-.lh { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.lh .row1 { grid-column: 1 / -1; }
-.lh svg.i { color: var(--ink3); width: 20px; height: 20px; margin: 0 -3px 14px 0; transform: rotate(90deg); transition: transform .18s; }
-.lh[aria-expanded="true"] svg.i { transform: rotate(-90deg); }
-.sec.now .lh svg.i { color: var(--gt); margin-bottom: 17px; }
-.row1 .due { font-size: 14px; }
-/* i passi in fila: quello da fare adesso dice cosa guardare */
-.stp { border-radius: 20px; background: var(--tint); overflow: hidden; }
-.sec.now .stp { background: var(--paper); }
-.sr + .sr { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
-.sb { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 8px 16px 8px 14px; border: 0; background: none; text-align: left; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
-.sb small { margin-left: 8px; font-size: 15px; font-weight: 480; color: var(--ink2); }
-.sb .o, .rv .o { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink3); transition: box-shadow .18s, background-color .18s; }
-.sr.cur .sb { font-weight: 680; } .sr.cur .sb .o { box-shadow: inset 0 0 0 2.6px var(--gt); }
-.sb svg.i, .rv svg.i { width: 18px; height: 18px; stroke-width: 3.2; stroke-dasharray: 24; stroke-dashoffset: 24; }
-.sr.on .sb .o, .rv.on .o { box-shadow: none; background: var(--gf); color: var(--go); }
-.sr.on .sb svg.i, .rv.on svg.i { stroke-dashoffset: 0; transition: stroke-dashoffset .26s .04s ease-out; }
-.sr.on .sb { color: var(--ink2); }
-.sb:active .o, .rv:active .o { transform: scale(.9); }
-.hint { margin-top: -5px; padding: 0 18px 17px 55px; font-size: 15px; line-height: 1.45; color: var(--ink2); }
-.hint > span, .ds > span { display: block; } .hint > span + span, .ds > span + span { margin-top: 7px; }
-.aps { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; }
-.aps > span { width: 100%; font-weight: 600; color: var(--ink); }
-.aps i { padding: 4px 9px 5px; border-radius: 10px; background: color-mix(in oklab, var(--g) 13%, var(--paper)); color: var(--ink); font: 600 13.5px/1.2 var(--font); white-space: nowrap; }
-/* ripassi: una riga per lezione */
-.revs .ds { margin: 5px 0 6px; font-size: 14.5px; line-height: 1.42; color: var(--ink2); }
-.rv { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 50px; padding: 6px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 15.5px; line-height: 1.3; }
-.rvs .rv:first-child { border-top: 0; }
-.rv b { flex: none; font-weight: 680; } .rv .x { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .rv small { flex: none; font-size: 14px; color: var(--ink3); }
-.rv.on b, .rv.on .x { color: var(--ink3); }
-.sec.now.revs { padding-bottom: 12px; } .sec.now.revs .ds { margin-bottom: 12px; } .sec.now .rvs { border-radius: 20px; background: var(--paper); padding: 2px 16px 2px 14px; }
-.sec.done .rvs { padding: 0 0 8px 36px; }
-.sec.now + .sec.done .dn { border-top: 0; }
-.two { display: flex; justify-content: center; gap: 10px; }
-.goal.cald h2 { font-size: 22px; } .goal p.dl { text-wrap: balance; } .goal .msg:empty { display: none; }
-.goal p.dl.soon b { color: var(--gh) !important; }
-button.wd { border: 0; padding: 0; background: none; font: inherit; }
-
-/* il calendario nella scheda dell'esame */
-.day { scroll-margin-top: 10px; }
-.dt { flex: none; display: grid; justify-items: center; gap: 3px; width: 34px; color: var(--ink2); }
-.dt small { font: 600 12px/1 var(--font); } .dt b { font: 760 22px/1 var(--font); font-stretch: 108%; letter-spacing: -.03em; color: var(--ink); }
-.day summary { padding: 13px 0; } .day summary .nm small { display: block; margin-top: 3px; font-size: 14px; font-weight: 460; letter-spacing: 0; color: var(--ink2); }
-.day.all .dt b, .day.all summary .nm { color: var(--ink3); } .day.all summary .v { color: var(--gt); }
-.day.late .dt b, .day.late summary .v { color: var(--late); }
-.day.now .dt b { color: var(--gt); } .day.now .dt { position: relative; } .day.now .dt::before { content: ""; position: absolute; left: -10px; top: 3px; bottom: 1px; width: 3px; border-radius: 2px; background: var(--gf); }
-.day > .small { margin: 0 0 12px; } .day > .sec { padding-left: 0; } .day > .sec:first-of-type { border-top: 0; padding-top: 6px; }
-/* approfondimenti: contorno tratteggiato, perché non fanno parte del calendario */
-.opts { margin: 30px -6px 8px; padding: 19px 18px 8px; border: 1.8px dashed color-mix(in oklab, var(--g) 46%, var(--line)); border-radius: 26px; scroll-margin-top: 14px; }
-.opts h3 { font: 720 19px/1.2 var(--font); font-stretch: 104%; letter-spacing: -.014em; } .opts > p { margin: 6px 0 6px; font-size: 14.5px; line-height: 1.42; color: var(--ink2); }
-.item.opt .cb { box-shadow: none; } .item.opt .cb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px dashed color-mix(in oklab, var(--g) 62%, var(--ink3)); }
-.item.opt .cb.on::before { display: none; }
-button.tx .ds { display: block; } button.tx .ds.cut { display: -webkit-box; }
-button.tx { padding: 0; border: 0; background: none; text-align: left; } button.tx .tt { display: flex; justify-content: space-between; gap: 10px; } button.tx .tt small { font-size: 14px; font-weight: 520; color: var(--ink3); white-space: nowrap; }
-.item .ds.cut > span { display: inline; } .item .ds.cut > span + span { margin: 0; } .item .sl { font-weight: 600; color: var(--ink); }
-.item.seen .tt { color: var(--ink3); }
-.r.out .lab { color: var(--ink3); }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 100%; padding: 4px; border-radius: 18px; background: var(--paper); }
-.seg button { height: 44px; border: 0; border-radius: 14px; background: none; font: 640 15px var(--font); color: var(--ink2); } .seg button.on { background: var(--gf); color: var(--go); }
-.chart .cap { margin: 12px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--nk2); } .chart .cap b { color: var(--nk); font-weight: 640; }
-
 /* ---------- esami ---------- */
 .exs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 -6px; }
 .exc { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; text-align: left; border: 0; border-radius: 28px; padding: 18px 16px 18px 20px; background: var(--gf); color: var(--go); }
@@ -373,10 +311,10 @@ nav.tabs button.on { color: #281900; font-weight: 700; }
  * esami, attività e obiettivi arrivano dal piano già salvato, da dati.enc o dagli aggiornamenti cifrati. */
 const NEW_KEY = 'pacr-checklist:v1', OLD_KEY = 'pacr-masterplan:v1', CODE_KEY = 'pacr-code', SEEN_KEY = 'pacr-upd3-seen';
 // aggiornamenti3.enc resta per la versione del 18 dicembre mattina; questa legge aggiornamenti4.enc.
-const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 6;
+const UPD_FILE = 'aggiornamenti4.enc', DATA_FILE = 'dati.enc', APP_PKG = 7;
 const DAY = 86400000;
 const PACR = { 'Lettura': 0, 'Lettura e Schema': 0, 'Schema': 1, 'Esercizi': 2, 'Testing': 3, 'Ripasso': 4 };
-const WD1 = ['D', 'L', 'M', 'M', 'G', 'V', 'S'], WD3 = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+const WD1 = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
 const ICON = {
   check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   more: '<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
@@ -403,8 +341,6 @@ const F = { day: fmt({ weekday: 'long', day: 'numeric', month: 'long' }), short:
   wd: fmt({ weekday: 'long' }), dm: fmt({ day: 'numeric', month: 'long' }), time: fmt({ hour: '2-digit', minute: '2-digit' }) };
 const longDay = k => { const d = between(today(), k); return d >= 0 && d < 7 ? dayLabel(k) : F.day.format(kdate(k)); };
 const dayLabel = k => { const d = between(today(), k); return d === 0 ? 'oggi' : d === 1 ? 'domani' : d === -1 ? 'ieri' : d > 1 && d < 7 ? F.wd.format(kdate(k)) : F.short.format(kdate(k)); };
-// «dal 27 dicembre», «all'11 gennaio»
-const dalAl = (p, k) => p + (/^(8|11)$/.test(kdate(k).getDate()) ? 'll\'' : 'l ') + F.dm.format(kdate(k));
 // Data dell'esame o della consegna: «Consegna giovedì 14 gennaio · tra 21 giorni».
 function dateLine(e) {
   const d = between(today(), e.date);
@@ -437,89 +373,65 @@ function tones(hex) {
 const gs = e => tones(/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#5F6B85');
 /* Anello di tacche, come nell'icona: una tacca per slide (o per attività); oltre 60 le tacche diventano 50 parti uguali. */
 let ringN = 0;
-// Una tacca da a0 ad a1 con gli angoli arrotondati: r è il raggio, disegnato dal contorno.
-function notch(a0, a1, ri) {
-  const c = 100, ro = 98, r = Math.min(3.4, (a1 - a0) * ri * .3), io = ro - r, ii = ri + r;
-  const p = (R, a) => (c + R * Math.cos(a)).toFixed(2) + ' ' + (c + R * Math.sin(a)).toFixed(2);
-  const o0 = a0 + r / io, o1 = a1 - r / io, i0 = a0 + r / ii, i1 = a1 - r / ii, lf = o1 - o0 > Math.PI ? 1 : 0;
-  return { r, d: 'M' + p(io, o0) + 'A' + io.toFixed(2) + ' ' + io.toFixed(2) + ' 0 ' + lf + ' 1 ' + p(io, o1) + 'L' + p(ii, i1) + 'A' + ii.toFixed(2) + ' ' + ii.toFixed(2) + ' 0 ' + lf + ' 0 ' + p(ii, i0) + 'Z' };
-}
-function ringSvg(base, lit, attrs) {
-  const id = 'rg' + (++ringN);
-  return '<svg class="rg" viewBox="0 0 200 200" aria-hidden="true"' + attrs + ' stroke-linejoin="round">' +
-    '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" style="stop-color:var(--gh)"/><stop offset=".55" style="stop-color:var(--gf)"/><stop offset="1" style="stop-color:var(--g)"/></linearGradient></defs>' +
-    '<g>' + base + '</g><g class="lit" fill="url(#' + id + ')" stroke="url(#' + id + ')">' + lit + '</g></svg>';
-}
 function ring(total, on, rd, attrs) {
   const n = total > 60 ? 50 : Math.max(1, total), k = n / Math.max(1, total);
   const nOn = on >= total && total ? n : Math.floor(on * k + 1e-6) || (on > 0 ? 1 : 0), nRd = Math.min(n - nOn, Math.round((rd || 0) * k));
-  const ri = n > 30 ? 80 : 76.5, step = 2 * Math.PI / n, gap = n === 1 ? .1 : Math.min(step * .34, .088);
-  let base = '', lit = '', r = 0;
+  const c = 100, ro = 98, ri = n > 30 ? 80 : 76.5, step = 2 * Math.PI / n, gap = n === 1 ? .1 : Math.min(step * .34, .088), rr = Math.min(3.4, (step - gap) * ri * .3);
+  const p = (R, a) => (c + R * Math.cos(a)).toFixed(2) + ' ' + (c + R * Math.sin(a)).toFixed(2), io = ro - rr, ii = ri + rr, id = 'rg' + (++ringN);
+  let base = '', lit = '';
   for (let i = 0; i < n; i++) {
-    const a0 = -Math.PI / 2 + i * step + gap / 2, q = notch(a0, a0 + step - gap, ri); r = q.r;
-    base += '<path class="nt" d="' + q.d + '"/>';
-    lit += '<path class="nl' + (i < nOn ? ' on' : i < nOn + nRd ? ' rd' : '') + '" data-k="' + i + '" style="--i:' + i + '" d="' + q.d + '"/>';
+    const a0 = -Math.PI / 2 + i * step + gap / 2, a1 = a0 + step - gap, o0 = a0 + rr / io, o1 = a1 - rr / io, i0 = a0 + rr / ii, i1 = a1 - rr / ii, lf = o1 - o0 > Math.PI ? 1 : 0;
+    const d = 'M' + p(io, o0) + 'A' + io.toFixed(2) + ' ' + io.toFixed(2) + ' 0 ' + lf + ' 1 ' + p(io, o1) + 'L' + p(ii, i1) + 'A' + ii.toFixed(2) + ' ' + ii.toFixed(2) + ' 0 ' + lf + ' 0 ' + p(ii, i0) + 'Z';
+    base += '<path class="nt" d="' + d + '"/>';
+    lit += '<path class="nl' + (i < nOn ? ' on' : i < nOn + nRd ? ' rd' : '') + '" style="--i:' + i + '" d="' + d + '"/>';
   }
-  return ringSvg(base, lit, (attrs || '') + ' stroke-width="' + (2 * r).toFixed(2) + '"');
-}
-/* Anello del calendario: un arco per ogni cosa da spuntare, lungo quanto il tempo che chiede; uno stacco più largo separa lezioni, prove e ripassi. */
-function dial(blocks, attrs) {
-  const all = blocks.flat(), n = all.length, tot = all.reduce((a, x) => a + x.w, 0) || 1;
-  const b1 = n > 1 ? .05 : .1, b2 = blocks.length > 1 ? .14 : b1, sm = Math.min(1, 1.9 / (b1 * (n - blocks.length) + b2 * blocks.length)); // con tante cose arretrate gli stacchi si stringono
-  const g1 = b1 * sm, g2 = b2 * sm, free = 2 * Math.PI - g1 * (n - blocks.length) - g2 * blocks.length;
-  let a = -Math.PI / 2 + g2 / 2, i = 0, base = '', lit = '';
-  for (const b of blocks) b.forEach((x, j) => {
-    const w = free * x.w / tot, q = notch(a, a + w, 76.5), sw = '" stroke-width="' + (2 * q.r).toFixed(2) + '"/>';
-    base += '<path class="nt" d="' + q.d + sw;
-    lit += '<path class="nl' + (x.on ? ' on' : '') + '" data-k="' + esc(x.k) + '" style="--i:' + (i++) + '" d="' + q.d + sw;
-    a += w + (j < b.length - 1 ? g1 : g2);
-  });
-  return ringSvg(base, lit, attrs || '');
+  return '<svg class="rg" viewBox="0 0 200 200" aria-hidden="true"' + (attrs || '') + ' data-on="' + nOn + '" data-rd="' + nRd + '" stroke-width="' + (2 * rr).toFixed(2) + '" stroke-linejoin="round">' +
+    '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" style="stop-color:var(--gh)"/><stop offset=".55" style="stop-color:var(--gf)"/><stop offset="1" style="stop-color:var(--g)"/></linearGradient></defs>' +
+    '<g>' + base + '</g><g class="lit" fill="url(#' + id + ')" stroke="url(#' + id + ')">' + lit + '</g></svg>';
 }
 const miniRing = (secs, done, pct) => '<span class="mini">' + (secs <= 60 ? ring(secs, done, 0) : ring(100, pct, 0)) + '<span class="pc">' + pct + '%</span></span>';
 
 /* ---------- stato ---------- */
 let S = null;
-const UI = { tab: 'oggi', allDue: false, lit: null, celebrate: false, open: {}, more: {} };
+const UI = { tab: 'oggi', allDue: false, prevOn: null, celebrate: false, open: {}, more: {} };
 
 function blank() { return { v: 1, kind: 'pacr-checklist', exams: [], tasks: [], goal: null, days: {}, applied: [], intro: false, migratedFrom: null }; }
 function cleanTask(t) {
-  const r = {
+  return {
     id: String(t.id), examId: String(t.examId || t.subjectId || ''), activity: String(t.activity || ''), content: String(t.content || ''),
     duration: Math.max(0, Math.round(+t.duration || 0)), status: ['todo', 'done', 'cancelled'].includes(t.status) ? t.status : 'todo',
     due: isDate(t.due) ? t.due : null, notBefore: isDate(t.notBefore) ? t.notBefore : null, note: String(t.note || ''),
-    group: t.group ? String(t.group).slice(0, 60) : '', doneAt: t.doneAt ? +t.doneAt : (t.completedAt ? +t.completedAt : null)
+    group: t.group ? String(t.group).slice(0, 60) : '', doneAt: t.doneAt ? +t.doneAt : (t.completedAt ? +t.completedAt : null), ...(t.opt ? { opt: true } : {})
   };
-  // calendario: sezione, giorno, slide anche a gruppi («4-17, 19-21»), ripasso dopo n giorni, approfondimento facoltativo
-  if (t.sec) r.sec = String(t.sec).slice(0, 40);
-  if (isDate(t.day)) r.day = t.day;
-  if (t.slides) r.slides = String(t.slides).slice(0, 160);
-  if (+t.rev >= 1) r.rev = Math.min(60, Math.round(+t.rev));
-  if (t.opt) r.opt = true;
-  return r;
 }
 function cleanExam(e) {
-  const r = { id: String(e.id), name: String(e.name || 'Esame'), short: String(e.short || e.name || '').slice(0, 14),
+  return { id: String(e.id), name: String(e.name || 'Esame'), short: String(e.short || e.name || '').slice(0, 14),
     color: /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#5F6B85', date: isDate(e.date) ? e.date : isDate(e.exam) ? e.exam : null, dateLabel: e.dateLabel ? String(e.dateLabel).slice(0, 20) : '', paused: !!e.paused, daily: !!e.daily };
-  // titolo (t) e nota (n) di ogni giorno del calendario
-  if (e.cal && typeof e.cal === 'object') {
-    const c = {};
-    for (const [k, v] of Object.entries(e.cal)) if (isDate(k) && v && typeof v === 'object') { c[k] = { t: String(v.t || '').slice(0, 80) }; if (v.n) c[k].n = String(v.n).slice(0, 240); }
-    if (Object.keys(c).length) r.cal = c;
-  }
-  return r;
 }
 function cleanGoal(g) {
   if (!g || !g.examId) return null;
   const days = (Array.isArray(g.days) ? g.days : [1, 2, 3, 4, 5, 6]).map(Number).filter(d => d >= 0 && d <= 6);
-  const r = { examId: String(g.examId), target: Math.max(1, Math.min(500, Math.round(+g.target || 25))), unit: String(g.unit || 'slide').slice(0, 20),
+  return { examId: String(g.examId), target: Math.max(1, Math.min(500, Math.round(+g.target || 25))), unit: String(g.unit || 'slide').slice(0, 20),
     days: Array.from(new Set(days)).sort(), since: isDate(g.since) ? g.since : today() };
-  if (g.mode === 'cal') { r.mode = 'cal'; if (isDate(g.calOn)) r.calOn = g.calOn; }
-  return r;
+}
+/* La sera del 26 dicembre 2026 il piano è stato per poco un calendario (goal.mode «cal»). Da lì si torna ai blocchi:
+ * le attività tolte tornano da fare al loro posto e le lezioni già spuntate restano spuntate. */
+function fromCal(src) {
+  const o = JSON.parse(JSON.stringify(src)), id = o.goal.examId, pp = {};
+  for (const t of o.tasks || []) if (t.sec && t.slides) pp[t.sec] = t.slides;
+  o.tasks = (o.tasks || []).filter(t => !t.sec || (t.status === 'done' && !t.rev && !t.opt && /^\d+\.\d+$/.test(t.sec) && /^(Slide|Schema)$/.test(t.activity)));
+  for (const t of o.tasks) {
+    if (t.sec) Object.assign(t, { content: 'Cap. ' + t.sec.split('.')[0] + '. pp ' + pp[t.sec] + ' ' + t.sec + ' ' + t.content, duration: t.activity === 'Slide' ? 30 : 60, activity: t.activity === 'Slide' ? 'Lettura' : 'Schema', group: '', note: '' });
+    else if (t.examId === id) { if (t.status === 'cancelled') t.status = 'todo'; if (t.group === 'Laboratori') t.group = 'Cap. 9'; if (/^Già fatte/.test(t.group)) t.group = ''; }
+  }
+  o.applied = (o.applied || []).filter(a => a.id !== '2026-12-26-1');
+  delete o.goal.mode;
+  return o;
 }
 function sanitize(o) {
   const b = blank();
   if (!o || typeof o !== 'object') return b;
+  if (o.goal && o.goal.mode === 'cal') o = fromCal(o);
   b.exams = (Array.isArray(o.exams) ? o.exams : []).filter(e => e && e.id).map(cleanExam);
   b.tasks = (Array.isArray(o.tasks) ? o.tasks : []).filter(t => t && t.id).map(cleanTask);
   b.goal = cleanGoal(o.goal);
@@ -533,8 +445,6 @@ function sanitize(o) {
     if (v.target != null && +v.target >= 1) r.target = Math.min(500, Math.round(+v.target));
     if (Array.isArray(v.focus)) r.focus = v.focus.map(String).slice(0, 12);
     if (Array.isArray(v.hide)) r.hide = v.hide.map(String).slice(0, 12);
-    if (Array.isArray(v.skip) && v.skip.length) r.skip = v.skip.map(String).slice(0, 80);
-    if (Array.isArray(v.add) && v.add.length) r.add = v.add.map(String).slice(0, 80);
     b.days[k] = r;
   }
   b.applied = (Array.isArray(o.applied) ? o.applied : []).filter(a => a && a.id).map(a => ({ id: String(a.id), title: String(a.title || ''), at: +a.at || 0, n: +a.n || 0 })).slice(-100);
@@ -561,8 +471,8 @@ function save() {
 }
 
 /* ---------- modello: sezioni del piano ---------- */
-// Lettura e Schema sullo stesso contenuto formano una sezione; le slide si contano dall'intervallo "pp 4-18" o "Slide 1–24".
-const RANGE = /(?:^|[\s.,:;(])(?:pp?\.?|pag\.?|pagine|slides?)\s*(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?(?![\d])/i;
+// Lettura e Schema sullo stesso contenuto formano una sezione; le slide si contano dagli intervalli: "pp 4-18", "Slide 1–24", "pp 4-17, 19-21".
+const RANGE = /(?:^|[\s.,:;(])(?:pp?\.?|pag\.?|pagine|slides?)\s*(\d{1,4}(?:\s*[-–—]\s*\d{1,4})?(?:\s*,\s*\d{1,4}(?:\s*[-–—]\s*\d{1,4})?)*)(?![\d])/i;
 function parseContent(content) {
   const c = String(content || '').trim(), m = RANGE.exec(c);
   if (!m) {
@@ -570,47 +480,38 @@ function parseContent(content) {
     if (pre) return { chapter: pre[1], title: pre[2].trim(), a: null, b: null, slides: 0 };
     return { chapter: c.replace(/[\s.,:;–—-]+$/, ''), title: '', a: null, b: null, slides: 0 };
   }
-  const a = +m[1], b = m[2] ? +m[2] : a, lead = m[0].length - m[0].trimStart().length;
+  const parts = m[1].split(',').map(x => x.split(/[-–—]/).map(Number)), a = parts[0][0], b = parts[parts.length - 1].slice(-1)[0], lead = m[0].length - m[0].trimStart().length;
   return { chapter: c.slice(0, m.index + lead).replace(/[\s.,:;–—-]+$/, '').trim(), title: c.slice(m.index + m[0].length).replace(/^[\s.,:;–—-]+/, '').trim(),
-    a, b, slides: b >= a ? b - a + 1 : 0 };
+    a, b, slides: parts.reduce((n, p) => n + (p.length < 2 ? 1 : p[1] >= p[0] ? p[1] - p[0] + 1 : 0), 0), num: parts.length > 1 ? parts.map(p => p.join('–')).join(', ') : '' };
 }
-const slideCount = s => { let n = 0; String(s || '').replace(/(\d+)(?:\s*[-–]\s*(\d+))?/g, (m, a, b) => { n += b ? Math.max(0, b - a + 1) : 1; return m; }); return n; };
-const slideLabel = s => String(s || '').replace(/(\d)\s*-\s*(\d)/g, '$1–$2');
 let SEC = null;
-const CAL = new Map();
-function dirty() { SEC = null; CAL.clear(); }
+function dirty() { SEC = null; }
 function sections() {
   if (SEC) return SEC;
   const map = new Map(), list = [];
   S.tasks.forEach((t, i) => {
     if (t.status === 'cancelled') return;
-    // le attività con lo stesso «sec» sono i passi di una lezione o di una prova; un codice come 10.01 è una lezione
-    const pacr = !!t.sec || Object.prototype.hasOwnProperty.call(PACR, t.activity);
-    const key = t.sec ? t.examId + '\u0001#' + t.sec : pacr ? t.examId + '\u0001' + t.content.trim() : 'task\u0001' + t.id;
+    const pacr = Object.prototype.hasOwnProperty.call(PACR, t.activity);
+    const key = pacr ? t.examId + '\u0001' + t.content.trim() : 'task\u0001' + t.id;
     let s = map.get(key);
     if (!s) {
-      const code = t.sec && /^\d+\.\d+$/.test(t.sec) ? t.sec : '';
-      const p = t.sec ? { chapter: code, title: t.content, a: null, b: null, slides: slideCount(t.slides) } : pacr ? parseContent(t.content) : { chapter: t.group || '', title: t.activity || t.content, a: null, b: null, slides: 0 };
+      const p = pacr ? parseContent(t.content) : { chapter: t.group || '', title: t.activity || t.content, a: null, b: null, slides: 0 };
       s = { key, examId: t.examId, pacr, chapter: p.chapter, title: p.title, a: p.a, b: p.b, slides: p.slides, desc: pacr ? '' : (t.activity ? t.content : ''),
-        group: t.group || '', steps: [], revs: [], order: i, due: null, notBefore: null, sec: t.sec || '', code, num: slideLabel(t.slides), day: null, opt: !!t.opt };
+        group: t.group || '', steps: [], order: i, due: null, notBefore: null, num: p.num || '', opt: !!t.opt };
       map.set(key, s); list.push(s);
     }
-    if (t.rev) { s.revs.push(t); return; }
     s.steps.push(t);
-    if (t.day && (!s.day || t.day < s.day)) s.day = t.day;
     if (t.due && t.status !== 'done' && (!s.due || t.due < s.due)) s.due = t.due;
     if (t.notBefore && (!s.notBefore || t.notBefore > s.notBefore)) s.notBefore = t.notBefore;
   });
   for (const s of list) {
-    if (!s.steps.length) s.steps = s.revs.splice(0);
-    if (!s.sec) s.steps.sort((x, y) => (PACR[x.activity] ?? 9) - (PACR[y.activity] ?? 9));
+    s.steps.sort((x, y) => (PACR[x.activity] ?? 9) - (PACR[y.activity] ?? 9));
     s.done = s.steps.every(t => t.status === 'done');
     s.doneAt = s.done ? Math.max(0, ...s.steps.map(t => t.doneAt || 0)) : null;
-    const rd = s.steps.find(t => t.activity === 'Lettura' || t.activity === 'Lettura e Schema' || t.activity === 'Slide');
+    const rd = s.steps.find(t => t.activity === 'Lettura' || t.activity === 'Lettura e Schema');
     s.readAt = rd && rd.status === 'done' ? (rd.doneAt || 0) : null;
-    s.total = s.steps.reduce((n, t) => n + t.duration, 0);
-    s.minutes = s.steps.concat(s.revs).filter(t => t.status !== 'done').reduce((n, t) => n + t.duration, 0);
-    if (s.pacr && !s.title) s.title = s.a ? (s.a === s.b ? 'Slide ' + s.a : 'Slide ' + s.a + '–' + s.b) : s.steps[0].activity === 'Testing' ? 'Test del capitolo' : (s.chapter || s.steps[0].activity);
+    s.minutes = s.steps.filter(t => t.status !== 'done').reduce((n, t) => n + t.duration, 0);
+    if (s.pacr && !s.title) s.title = s.num ? 'Slide ' + s.num : s.a ? (s.a === s.b ? 'Slide ' + s.a : 'Slide ' + s.a + '–' + s.b) : s.steps[0].activity === 'Testing' ? 'Test del capitolo' : (s.chapter || s.steps[0].activity);
     if (s.pacr && s.title === s.chapter) s.chapter = '';
   }
   SEC = list;
@@ -619,74 +520,6 @@ function sections() {
 const exam = id => S.exams.find(e => e.id === id) || { id, name: 'Altro', short: '?', color: '#5F6B85', paused: false };
 const goal = () => S.goal && S.exams.some(e => e.id === S.goal.examId) ? S.goal : null;
 const goalSecs = () => { const g = goal(); return g ? sections().filter(s => s.examId === g.examId && !s.opt) : []; };
-
-/* ---------- calendario ---------- */
-/* Un esame può avere un calendario: ogni sezione ha il suo giorno (day) e i suoi ripassi (rev: quanti giorni dopo lo studio).
- * Se l'obiettivo lo segue (goal.mode «cal»), la lista di oggi è quella del giorno e quello che resta indietro passa a oggi.
- * Gli approfondimenti facoltativi (opt) restano fuori: non hanno un giorno e non contano nell'avanzamento. */
-const REV = 'ripassi';
-const hm = m => m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + pad(m % 60) : '');
-const doneOn = t => t.status !== 'done' ? null : t.doneAt ? dkey(t.doneAt) : ''; // null: da fare; vuoto: fatta, ma non si sa quando
-const mins = l => l.reduce((n, x) => n + x.t.duration, 0);
-const isOpen = x => doneOn(x.t) === null;
-const nameOf = s => s.code || s.title.replace(/^(\S+) del capitolo (\d+)$/, (m, a, n) => a.toLowerCase() + ' ' + n); // «10.01», «test 9»
-const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
-const dayInfo = (e, k) => (e.cal && e.cal[k]) || {};
-function calOf(id) {
-  if (CAL.has(id)) return CAL.get(id);
-  const list = sections().filter(s => s.examId === id && s.day && !s.opt), steps = [];
-  const days = Array.from(new Set(list.flatMap(s => [s.day].concat(s.revs.map(t => t.day || s.day))))).sort(), to = days[days.length - 1];
-  for (const s of list) {
-    for (const t of s.steps) steps.push({ t, s, key: s.key, plan: t.day || s.day, day: t.day || s.day });
-    // il ripasso riprende gli errori: conta i giorni da quando la lezione è finita davvero, ma non arriva mai prima del giorno previsto
-    const at = doneOn(s.steps[s.steps.length - 1]);
-    for (const t of s.revs) {
-      const p = t.day || s.day, d = at ? addDays(at, t.rev) : p;
-      steps.push({ t, s, key: REV, rev: t.rev, plan: p, day: at === null ? null : d > p ? (d < to ? d : to) : p });
-    }
-  }
-  const c = list.length ? { id, list, steps, days, from: days[0], to, lessons: list.filter(s => s.code) } : null;
-  CAL.set(id, c);
-  return c;
-}
-const cal = () => { const g = goal(); return g && g.mode === 'cal' ? calOf(g.examId) : null; };
-/* La lista di un giorno: quello che era previsto fino a quel giorno e non ancora fatto (base), più quello anticipato (plus). */
-function dayList(k) {
-  const c = cal(); if (!c) return null;
-  const r = S.days[k] || {}, skip = r.skip || [], ahead = new Set(r.add || []);
-  const on = x => doneOn(x.t) === k, todo = x => { const w = doneOn(x.t); return w === null || w >= k; };
-  let base = c.steps.filter(x => x.day && x.day <= k && todo(x) && (on(x) || !skip.includes(x.key)));
-  const has = new Set(base);
-  for (const x of c.steps) if (!x.rev && !has.has(x) && on(x)) ahead.add(x.key);
-  let plus = c.steps.filter(x => !has.has(x) && (x.rev ? on(x) : ahead.has(x.key) && x.day > k && todo(x)));
-  const free = !base.length; // niente di previsto: conta quello che si anticipa
-  if (free) { base = plus; plus = []; }
-  const left = base.filter(x => !on(x));
-  return { base, plus, free, total: base.length, done: base.length - left.length, extra: plus.filter(on).length, min: mins(base), left: mins(left), late: mins(left.filter(x => !x.rev && x.plan < k)) };
-}
-/* Le attività di un giorno riunite in blocchi: lezioni e prove nell'ordine del calendario, poi i ripassi, poi quello anticipato. */
-function blocksOf(d, k) {
-  const out = [], map = new Map(), revs = d.base.concat(d.plus).filter(x => x.rev);
-  const put = (x, plus) => { let b = map.get(x.key); if (!b) { b = { key: x.key, s: x.s, items: [], plus, late: x.plan < k ? x.plan : null }; map.set(x.key, b); out.push(b); } b.items.push(x); };
-  d.base.forEach(x => { if (!x.rev) put(x, false); });
-  if (revs.length) out.push({ key: REV, items: revs });
-  d.plus.forEach(x => { if (!x.rev) put(x, true); });
-  out.forEach(b => { b.done = b.s ? b.s.done : !b.items.some(isOpen); });
-  return out;
-}
-const nextDay = (c, k) => c.days.find(x => x > k && c.steps.some(y => y.day === x && isOpen(y)));
-const dueBy = (c, k) => c.steps.filter(x => x.day && x.day <= k && isOpen(x));
-function calState(k, c, g) {
-  const t = today(), own = c.steps.filter(x => x.plan === k);
-  if (k > t) return own.length ? 'future' : 'restf';
-  const d = dayList(k), before = k < c.from; // i giorni tra l'aggiornamento e l'inizio del calendario non si perdono mai
-  if ((d.total && d.done >= d.total) || (before && slidesOn(k) >= g.target)) return 'met';
-  if (before || (S.days[k] && S.days[k].off)) return 'rest';
-  if (d.free) return own.length && own.every(x => { const w = doneOn(x.t); return w !== null && w < k; }) ? 'met' : 'rest';
-  return k < t ? 'missed' : 'today';
-}
-// Quanto è fatto della lista (o dell'obiettivo in slide) di un giorno.
-function progress(k) { const g = goal(), d = g && dayList(k); return !g ? { n: 0, of: 0 } : d ? { n: d.done, of: d.total } : { n: slidesOn(k), of: dayTarget(k) }; }
 const isGoalDay = k => { const g = goal(); return !!g && k >= g.since && g.days.includes(kdate(k).getDay()); };
 function slidesOn(k) {
   let n = 0;
@@ -698,7 +531,6 @@ function readOn(k) { let n = 0; for (const s of goalSecs()) if (!s.done && s.rea
 function dayTarget(k) { const g = goal(); if (!g) return 0; const r = S.days[k] || {}; return r.off ? 0 : r.target != null ? r.target : g.target; }
 function dayState(k) {
   const g = goal(); if (!g || k < g.since) return 'none';
-  const c = cal(); if (c && k >= (g.calOn && g.calOn < c.from ? g.calOn : c.from)) return calState(k, c, g);
   const met = slidesOn(k) >= dayTarget(k), t = today();
   if (!isGoalDay(k) || (S.days[k] && S.days[k].off)) return k > t ? 'restf' : 'rest';
   if (met) return 'met';
@@ -753,17 +585,16 @@ function dueItems() {
     .sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : a.order - b.order);
 }
 function examStats(id) {
-  const all = sections().filter(s => s.examId === id), list = all.filter(s => !s.opt), steps = list.flatMap(s => s.steps.concat(s.revs)), c = calOf(id);
+  const all = sections().filter(s => s.examId === id), list = all.filter(s => !s.opt), steps = list.flatMap(s => s.steps);
   const stepsDone = steps.filter(t => t.status === 'done').length;
   return {
-    list, opt: all.filter(s => s.opt), cal: c, secs: list.length, secsDone: list.filter(s => s.done).length, steps: steps.length, stepsDone,
+    list, opt: all.filter(s => s.opt), secs: list.length, secsDone: list.filter(s => s.done).length, steps: steps.length, stepsDone,
     slides: list.reduce((n, s) => n + s.slides, 0), slidesDone: list.filter(s => s.done).reduce((n, s) => n + s.slides, 0),
-    minutes: list.reduce((n, s) => n + s.minutes, 0), next: (c && c.list.find(s => !s.done)) || list.find(s => !s.done && (!s.notBefore || s.notBefore <= today())) || list.find(s => !s.done),
+    minutes: list.reduce((n, s) => n + s.minutes, 0), next: list.find(s => !s.done && (!s.notBefore || s.notBefore <= today())) || list.find(s => !s.done),
     due: list.filter(s => !s.done && s.due).map(s => s.due).sort()[0] || null,
     pct: steps.length ? Math.round(stepsDone / steps.length * 100) : 0
   };
 }
-const calStats = (c, end) => { const left = mins(c.steps.filter(isOpen)); return '<b>' + c.lessons.filter(s => s.done).length + '</b> di ' + c.lessons.length + ' lezioni' + (end || '') + '<br>' + (left ? 'restano <b>' + hm(left) + '</b>' : 'prove e ripassi finiti'); };
 const hours = m => m < 60 ? m + '\u00a0min' : (Math.round(m / 6) / 10).toString().replace('.', ',') + '\u00a0h';
 
 /* ---------- componenti ---------- */
@@ -779,13 +610,11 @@ function stepBtn(t) {
 function secRow(s, opts) {
   opts = opts || {};
   const e = exam(s.examId);
-  if (s.opt) return optRow(s);
   if (!s.pacr && s.steps.length === 1) return itemRow(s, opts);
-  if (s.sec && !s.done) return lesson(s, opts);
-  const num = s.a && s.title.indexOf('Slide') !== 0 ? (s.a === s.b ? 'slide ' + s.a : s.a + '–' + s.b) : '';
+  const num = s.a && s.title.indexOf('Slide') !== 0 ? s.num || (s.a === s.b ? 'slide ' + s.a : s.a + '–' + s.b) : '';
   if (s.done) {
     const k = 'dn:' + s.key, open = !!UI.open[k];
-    return '<div class="sec done" style="' + gs(e) + '"><button class="dn" data-act="grp" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="o">' + ICON.check + '</span><span class="x ttl0">' + (s.code ? s.code + ' ' : '') + esc(s.title) + '</span><span class="n">' + esc(num || (s.slides ? plural(s.slides, 'slide', 'slide') : '')) + '</span></button>' +
+    return '<div class="sec done" style="' + gs(e) + '"><button class="dn" data-act="grp" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="o">' + ICON.check + '</span><span class="x ttl0">' + esc(s.title) + '</span><span class="n">' + esc(!s.num && num || (s.slides ? plural(s.slides, 'slide', 'slide') : '')) + '</span></button>' +
       (open ? '<div class="steps">' + s.steps.map(stepBtn).join('') + '</div>' : '') + '</div>';
   }
   return '<div class="sec' + (opts.now ? ' now' : '') + (opts.enter ? ' enter' : '') + '" style="' + gs(e) + '">' +
@@ -809,30 +638,28 @@ function itemRow(s, opts) {
     '<div class="sub">' + meta.join('') + '</div></div></div>';
 }
 function weekStrip() {
-  const t = today(), mon = addDays(t, -((kdate(t).getDay() + 6) % 7)), g = goal(), c = cal();
+  const t = today(), mon = addDays(t, -((kdate(t).getDay() + 6) % 7)), g = goal();
   let h = '<div class="week">';
   for (let i = 0; i < 7; i++) {
-    const k = addDays(mon, i), st = dayState(k), d = kdate(k), own = c && k >= c.from && k <= c.to, dl = c && st === 'today' ? dayList(k) : null, n = slidesOn(k);
-    const p = dl ? (dl.min - dl.left) / Math.max(1, dl.min) : n / Math.max(1, dayTarget(k));
-    const cls = st === 'restf' ? 'rest' : st, txt = { met: own ? 'lista finita' : 'obiettivo raggiunto', missed: own ? 'lista non finita' : 'sotto l\'obiettivo', rest: 'pausa', restf: 'pausa', today: 'in corso', future: 'da fare', none: 'prima dell\'obiettivo' }[st];
-    const lab = own ? F.day.format(d) + ': ' + [dayInfo(exam(g.examId), k).t, hm(mins(c.steps.filter(x => x.plan === k))), txt].filter(Boolean).join(', ') : F.day.format(d) + ': ' + txt + (n ? ', ' + n + ' slide' : '');
-    h += '<' + (own ? 'button' : 'div') + ' class="wd ' + cls + (k === t && st !== 'today' ? ' now' : '') + '"' + (st === 'today' ? ' style="--p:' + Math.min(100, Math.round(p * 100)) + '"' : '') +
-      (own ? ' data-act="cal" data-k="' + k + '" aria-label="' + esc(lab) + '"' : '') + ' title="' + esc(lab) + '"><small>' + WD1[d.getDay()] + '</small><b>' + d.getDate() + '</b></' + (own ? 'button' : 'div') + '>';
+    const k = addDays(mon, i), st = dayState(k), d = kdate(k), n = slidesOn(k), tgt = dayTarget(k);
+    const cls = st === 'restf' ? 'rest' : st, txt = { met: 'obiettivo raggiunto', missed: 'sotto l\'obiettivo', rest: 'pausa', restf: 'pausa', today: 'in corso', future: 'da fare', none: 'prima dell\'obiettivo' }[st];
+    h += '<div class="wd ' + cls + (k === t && st !== 'today' ? ' now' : '') + '"' + (st === 'today' ? ' style="--p:' + Math.min(100, Math.round(n / Math.max(1, tgt) * 100)) + '"' : '') +
+      ' title="' + esc(F.day.format(d) + ': ' + txt + (n ? ', ' + n + ' slide' : '')) + '"><small>' + WD1[d.getDay()] + '</small><b>' + d.getDate() + '</b></div>';
   }
   return h + '</div>';
 }
 
 /* ---------- Oggi ---------- */
 function vOggi() {
-  const t = today(), g = goal(), c = cal(), st = streak(), d = kdate(t);
+  const t = today(), g = goal(), st = streak(), d = kdate(t);
   let h = '<div class="night"><div class="in"><header class="hd"><div class="t"><h1>' + esc(cap(F.wd.format(d))) + ' <span>' + esc(F.dm.format(d)) + '</span></h1></div>' +
-    (g ? '<span class="streak' + (st.cur ? '' : ' zero') + '" role="img" aria-label="Serie: ' + plural(st.cur, 'giorno', 'giorni') + ' di fila con ' + (c ? 'la lista finita' : 'l\'obiettivo') + '">' + ICON.flame + st.cur + '</span>' : '') +
+    (g ? '<span class="streak' + (st.cur ? '' : ' zero') + '" role="img" aria-label="Serie: ' + plural(st.cur, 'giorno', 'giorni') + ' di fila con l\'obiettivo">' + ICON.flame + st.cur + '</span>' : '') +
     '<button class="ib" data-act="menu" aria-label="Impostazioni">' + ICON.more + '</button></header>';
-  h += g ? (c ? calHero(t, g, c) : goalHero(t, g)) + weekStrip() : setupHero();
+  h += g ? goalHero(t, g) + weekStrip() : setupHero();
   h += '</div></div><div class="paper"><div class="in">';
   if (S.migratedFrom && !S.intro) h += '<div class="banner"><p><b>Il master plan ora è una checklist.</b> Attività, scadenze e ordine sono quelli del tuo piano: ogni giorno trovi cosa fare, esame per esame.</p><button class="btn sm" data-act="intro-ok" style="background:var(--paper)">Ok</button></div>';
-  if (g) h += c ? calList(t, g, c) : todayList(t, g);
-  const shown = new Set(c ? blocksOf(dayList(t), t).map(b => b.key) : g ? todaySecs(t).map(s => s.key) : []);
+  if (g) h += todayList(t, g);
+  const shown = new Set(g ? todaySecs(t).map(s => s.key) : []);
   const focus = focusOn(t);
   for (const id of focus) h += focusCard(id, t, shown);
   const due = dueItems().filter(s => !shown.has(s.key));
@@ -846,12 +673,11 @@ function vOggi() {
   }
   const extra = [];
   for (const e of S.exams) {
-    // dell'esame col calendario qui restano le attività senza un giorno, come i laboratori
-    if (e.paused || (g && e.id === g.examId && !c) || focus.includes(e.id)) continue;
-    const s = sections().find(x => x.examId === e.id && !x.done && !x.opt && !shown.has(x.key) && (!x.notBefore || x.notBefore <= t) && !(c && e.id === g.examId && x.day));
+    if (e.paused || (g && e.id === g.examId) || focus.includes(e.id)) continue;
+    const s = sections().find(x => x.examId === e.id && !x.done && !x.opt && !shown.has(x.key) && (!x.notBefore || x.notBefore <= t));
     if (s) extra.push(s);
   }
-  if (extra.length) h += '<div class="h2"><h2>Se hai tempo</h2></div><div class="list">' + extra.map(s => secRow(s, { tag: true, pin: !(g && s.examId === g.examId), desc: false })).join('') + '</div>';
+  if (extra.length) h += '<div class="h2"><h2>Se hai tempo</h2></div><div class="list">' + extra.map(s => secRow(s, { tag: true, pin: true, desc: false })).join('') + '</div>';
   return h + '</div></div>';
 }
 // esami in programma in un giorno: quelli scelti per quel giorno e quelli nella lista di ogni giorno, tranne quelli tolti solo per quel giorno
@@ -955,123 +781,6 @@ function setupHero() {
     '<button class="btn g" data-act="goal-edit">Imposta l\'obiettivo</button></section>';
 }
 
-/* ---------- calendario: lezioni, prove e ripassi ---------- */
-// Le note di un passo: testo, e gli appelli da cui prendere l'esercizio uno per uno.
-function noteHtml(note) {
-  return note.split('\n').map(l => {
-    const m = /^Appelli:\s*(.+)$/.exec(l);
-    return m ? '<span class="aps"><span>Un esercizio dagli appelli</span>' + m[1].split(/\s*,\s*/).map(x => '<i>' + esc(x) + '</i>').join('') + '</span>' : '<span>' + esc(l) + '</span>';
-  }).join(' ');
-}
-function stepLine(t, hint) {
-  const on = t.status === 'done';
-  return '<div class="sr' + (on ? ' on' : '') + (hint ? ' cur' : '') + '"><button class="sb" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + on + '"><span class="o">' + ICON.check + '</span><span>' + esc(t.activity) + (t.slides ? '<small>' + esc(slideLabel(t.slides)) + '</small>' : '') + '</span></button>' +
-    (hint && t.note ? '<div class="hint">' + noteHtml(t.note) + '</div>' : '') + '</div>';
-}
-const lateDay = k => { const d = between(today(), k); return d === -1 ? 'di ieri' : d > -7 ? 'di ' + F.wd.format(kdate(k)) : 'del ' + F.dm.format(kdate(k)); };
-/* Lezione o prova: quella da fare adesso ha i passi in fila e dice cosa guardare; le altre sono compatte e si aprono con un tocco. */
-function lesson(s, o) {
-  const e = exam(s.examId), k = 'x:' + s.key, open = !!UI.open[k], cur = s.steps.find(t => t.status !== 'done');
-  const head = '<button class="lh" data-act="grp" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="row1">' + (o.tag ? '<span class="tag">' + esc(e.short) + '</span>' : '') +
-    (s.code ? '<span>' + s.code + '</span>' : '') + (o.plus ? '<span>in più</span>' : '') + (o.late ? '<span class="due late">' + esc(lateDay(o.late)) + '</span>' : '') + '<span' + (s.code || o.plus || o.late ? ' class="n"' : '') + '>' + s.total + '\u00a0min</span></span>' +
-    '<span class="ttl">' + esc(s.title) + (!o.now && !open && s.num ? '<small>' + esc(s.num) + '</small>' : '') + '</span>' + ICON.chev + '</button>';
-  const body = o.now || open ? '<div class="stp">' + s.steps.map(t => stepLine(t, open || t === cur)).join('') + '</div>' : '<div class="steps">' + s.steps.map(stepBtn).join('') + '</div>';
-  return '<div class="sec les' + (o.now ? ' now' : '') + (o.enter ? ' enter' : '') + (open ? ' open' : '') + '" style="' + gs(e) + '">' + head + body + '</div>';
-}
-const revRow = x => { const on = !isOpen(x); return '<button class="rv' + (on ? ' on' : '') + '" data-act="toggle" data-id="' + esc(x.t.id) + '" aria-pressed="' + on + '"><span class="o">' + ICON.check + '</span><b>' + esc(x.s.code) + '</b><span class="x">' + esc(x.s.title) + '</span><small>' + (x.rev === 1 ? '+1 giorno' : '+' + x.rev + ' giorni') + '</small></button>'; };
-/* I ripassi di un giorno: una riga per lezione, a +1 e +3 giorni dallo studio. */
-function revCard(b, o) {
-  const e = exam(b.items[0].s.examId), note = b.items[0].t.note;
-  if (b.done) {
-    const k = 'dn:' + REV + (o.k || ''), open = !!UI.open[k];
-    return '<div class="sec done" style="' + gs(e) + '"><button class="dn" data-act="grp" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="o">' + ICON.check + '</span><span class="x ttl0">' + plural(b.items.length, 'ripasso', 'ripassi') + '</span><span class="n">' + esc(b.items.map(x => x.s.code).join(', ')) + '</span></button>' + (open ? '<div class="rvs">' + b.items.map(revRow).join('') + '</div>' : '') + '</div>';
-  }
-  return '<div class="sec revs' + (o.now ? ' now' : '') + (o.enter ? ' enter' : '') + '" style="' + gs(e) + '"><div class="row1"><span>Ripassi</span><span class="n">' + hm(mins(b.items)) + '</span></div>' + (note ? '<p class="ds">' + esc(note) + '</p>' : '') + '<div class="rvs">' + b.items.map(revRow).join('') + '</div></div>';
-}
-const block = (b, o) => b.s ? secRow(b.s, Object.assign({ late: b.late, plus: b.plus }, o)) : revCard(b, o);
-/* Approfondimento facoltativo: fuori dal calendario, si spunta solo per ricordarsi di averlo visto. */
-function optRow(s) {
-  const t = s.steps[0], on = s.done, k = 'x:' + s.key, open = !!UI.open[k];
-  return '<div class="item opt' + (on ? ' seen' : '') + '" style="' + gs(exam(s.examId)) + '"><button class="cb' + (on ? ' on' : '') + '" data-act="toggle" data-id="' + esc(t.id) + '" aria-pressed="' + on + '" aria-label="Visto: ' + esc(s.title) + '">' + ICON.check + '</button>' +
-    '<button class="tx" data-act="grp" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="tt">' + esc(s.title) + '<small>' + s.slides + ' slide</small></span><span class="ds' + (open ? '' : ' cut') + '">' + (t.note ? noteHtml(t.note) : '') + (open ? '<span class="sl">Slide ' + esc(s.num) + '</span>' : '') + '</span></button></div>';
-}
-
-/* In alto, con il calendario: un arco per ogni cosa da spuntare oggi, lungo quanto il tempo che chiede. */
-function arcs(list) {
-  const m = new Map();
-  for (const x of list.filter(x => !x.rev).concat(list.filter(x => x.rev))) { if (!m.has(x.key)) m.set(x.key, []); m.get(x.key).push({ w: x.t.duration || 5, on: !isOpen(x), k: x.t.id }); }
-  return Array.from(m.values());
-}
-function examLine(e) {
-  if (!e.date) return '<p class="dl">' + esc(e.name) + '</p>';
-  const d = between(today(), e.date), lab = (e.dateLabel || 'Esame').toLowerCase();
-  if (lab !== 'esame' || d < 0) return '<p class="dl">' + esc(e.name) + '</p>' + dateLine(e);
-  return '<p class="dl' + (d <= 3 ? ' soon' : '') + '">' + (d === 0 ? '<b>Oggi</b> l\'esame' : d === 1 ? '<b>Domani</b> l\'esame' : '<b>' + d + ' giorni</b> all\'esame') + ' di ' + esc(e.name) + '</p>';
-}
-function calHero(t, g, c) {
-  const e = exam(g.examId), rec = S.days[t] || {}, d = dayList(t), nk = nextDay(c, t), top = '<section class="goal cald' + (rec.off ? ' off' : '') + '" id="goal" style="' + gs(e) + '">';
-  // «Test del capitolo 9 e lezione 10.01», «Lezioni 10.02 e 10.03, 1 ripasso»
-  const names = l => {
-    const secs = Array.from(new Set(l.filter(x => !x.rev).map(x => x.s))), les = secs.filter(s => s.code).map(s => s.code), rv = l.filter(x => x.rev).length;
-    const main = secs.filter(s => !s.code).map(s => s.title.charAt(0).toLowerCase() + s.title.slice(1)).concat(les.length ? [(les.length > 1 ? 'lezioni ' + listOf(les) : 'lezione ' + les[0])] : []);
-    return cap([listOf(main), rv ? plural(rv, 'ripasso', 'ripassi') : ''].filter(Boolean).join(', '));
-  };
-  const mid = (a, b) => '<div class="mid"><span class="pz">' + esc(a) + '</span><span class="of">' + b + '</span></div>';
-  if (rec.off) return top + '<div class="dial">' + dial(arcs(d.base)) + mid('Pausa', 'per oggi') + '</div><h2>Oggi niente</h2><p class="msg">Quello che resta passa a domani e la serie non si interrompe.</p>' + examLine(e) + '<button class="btn sm" data-act="cal-on">Riprendi</button></section>';
-  if (!d.total) {
-    if (!nk) return top + '<div class="dial">' + ring(25, 25, 0) + mid('Finito', c.lessons.length + ' lezioni') + '</div><h2>Calendario finito</h2><p class="msg">Lezioni, prove e ripassi sono tutti fatti.</p>' + examLine(e) + '<button class="btn sm" data-act="cal">Rivedi il calendario</button></section>';
-    const l = dueBy(c, nk), off = (rec.skip || []).length;
-    return top + '<div class="dial">' + dial(arcs(l)) + mid(cap(dayLabel(nk)), hm(mins(l))) + '</div><h2>' + esc(dayInfo(e, nk).t || names(l)) + '</h2><p class="msg">' + (dayInfo(e, nk).t ? esc(names(l)) + '.' : '') + '</p>' + examLine(e) +
-      '<div class="two"><button class="btn sm g" data-act="cal-start" data-k="' + nk + '">' + (off ? 'Rimetti a oggi' : 'Comincia oggi') + '</button><button class="btn sm" data-act="cal">Calendario</button></div></section>';
-  }
-  const won = d.done >= d.total, party = won && UI.celebrate, info = dayInfo(e, t);
-  let msg = 'Mancano <b>' + hm(d.left) + '</b>' + (d.late ? ', di cui ' + hm(d.late) + ' da recuperare' : '') + (info.n ? '<br>' + esc(info.n) : '');
-  if (won) msg = '<b>Lista di oggi finita.</b>' + (d.extra ? ' ' + d.extra + ' attività in più.' : nk ? '<br>' + esc(cap(dayLabel(nk)) + (dayInfo(e, nk).t ? ': ' + dayInfo(e, nk).t + ', ' : ': ')) + hm(mins(dueBy(c, nk))) : '');
-  return top.replace('goal cald', 'goal cald' + (won ? ' won' : '') + (party ? ' party' : '')) +
-    '<div class="dial">' + dial(arcs(d.base), ' id="meter"') + '<div class="mid"><b class="count" id="count">' + d.done + '</b><span class="of">di ' + d.total + ' attività</span></div>' + (d.extra ? '<span class="plus">+' + d.extra + '</span>' : '') +
-      (party ? '<div class="win"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M12 42 L38 67 L88 12"/></svg></div>' : '') + '</div>' +
-    '<h2>' + esc(info.t || (t > c.to ? 'Da recuperare' : names(d.base))) + '</h2><p class="msg">' + msg + '</p>' + examLine(e) + '</section>';
-}
-/* Sotto: la prossima cosa da fare in grande, le altre nell'ordine del calendario, poi quelle già fatte. */
-function calList(t, g, c) {
-  if ((S.days[t] || {}).off) return '';
-  const e = exam(g.examId), bl = blocksOf(dayList(t), t), open = bl.filter(b => !b.done), done = bl.filter(b => b.done);
-  if (!bl.length) return '';
-  const nk = open[0] ? open[0].key : '', enter = UI.nowKey && nk && UI.nowKey !== nk; UI.nowKey = nk;
-  const busy = open.some(b => !b.plus), nx = busy ? null : c.list.find(s => !s.done && s.day > t && !bl.some(b => b.key === s.key));
-  let h = '<section class="today" id="today" style="' + gs(e) + '">' + open.map((b, i) => block(b, { now: i === 0, enter: i === 0 && enter })).join('') + done.map(b => block(b, {})).join('') + '<div class="more">';
-  if (nx) h += '<button class="lk" data-act="ahead" data-k="' + esc(nx.key) + '">Anticipa ' + esc(nameOf(nx)) + '</button>';
-  if (busy) h += '<button class="lk" data-act="less">Oggi ne faccio meno</button>';
-  else if (sections().some(s => s.examId === e.id && s.opt && !s.done)) h += '<button class="lk" data-act="cal" data-k="opt">Approfondimenti</button>';
-  return h + '<button class="lk" data-act="cal">Calendario</button></div><p class="proj">' + calStatus(c, t) + '</p></section>';
-}
-// Una frase su come va: in pari o indietro, quanto resta, quando si finisce.
-function calStatus(c, t) {
-  const todo = c.steps.filter(isOpen), les = c.lessons.filter(s => !s.done), late = c.list.filter(s => !s.done && s.day < t), last = c.lessons[c.lessons.length - 1];
-  if (!todo.length) return '<b>Calendario finito.</b>';
-  let h = '';
-  if (late.length) {
-    const free = c.days.find(k => k >= t && !c.list.some(s => s.day === k));
-    h = 'Da recuperare: <b>' + esc(listOf(late.map(nameOf))) + '</b>.' + (free ? ' ' + (free === t ? 'Oggi non ci sono' : cap(longDay(free)) + ' non ci sono') + ' lezioni nuove: si può recuperare.' : '');
-  } else h = t < c.from ? 'Si comincia <b>' + esc(longDay(c.from)) + '</b>.' : 'In pari con il calendario.';
-  if (!les.length) return h + ' Lezioni finite: restano ' + hm(mins(todo)) + ' tra prove e ripassi.';
-  return h + (les.length === 1 ? ' Resta <b>1 lezione</b>' : ' Restano <b>' + les.length + ' lezioni</b>') + ', ' + hm(mins(todo)) + ' con prove e ripassi.' + (last.done || last.day < t ? '' : ' L\'ultima è ' + esc(longDay(last.day)) + '.');
-}
-/* Il calendario dell'esame, giorno per giorno. */
-function calDays(e, c) {
-  const t = today(), sel = UI.calDay && c.days.includes(UI.calDay) ? UI.calDay : c.days.includes(t) ? t : c.days.find(k => c.steps.some(x => x.plan === k && isOpen(x)));
-  return '<div class="cal">' + c.days.map(k => {
-    const own = c.steps.filter(x => x.plan === k), n = own.filter(x => !isOpen(x)).length, all = n === own.length, d = kdate(k), info = dayInfo(e, k);
-    const secs = c.list.filter(s => s.day === k), revs = own.filter(x => x.rev), what = listOf(secs.filter(s => s.title !== info.t).map(nameOf).concat(revs.length ? [plural(revs.length, 'ripasso', 'ripassi')] : []));
-    return '<details class="chap day' + (all ? ' all' : k < t ? ' late' : '') + (k === t ? ' now' : '') + '" id="c-' + k + '"' + (k === sel ? ' open' : '') + '><summary><span class="dt"><small>' + WD3[d.getDay()] + '</small><b>' + d.getDate() + '</b></span>' +
-      '<span class="nm">' + esc(info.t || cap(what)) + '<small>' + esc(info.t ? cap(what) : '') + '</small></span><span class="v' + (all ? ' full' : '') + '">' + (n && !all ? n + '/' + own.length : hm(mins(own))) + '</span>' + ICON.chev + '</summary>' +
-      (info.n ? '<p class="small">' + esc(info.n) + '</p>' : '') + secs.map(s => secRow(s, {})).join('') + (revs.length ? revCard({ items: revs, done: !revs.some(isOpen) }, { k }) : '') + '</details>';
-  }).join('') + '</div>';
-}
-function optBlock(list) {
-  return '<section class="opts" id="opt"><h3>Approfondimenti facoltativi</h3><p>Solo se avanza tempo: niente schema né domande, fuori dal calendario e dall\'avanzamento.</p>' + list.map(optRow).join('') + '</section>';
-}
-
 /* ---------- Esami ---------- */
 function vEsami() {
   let h = '<div class="night"><div class="in"><header class="hd"><div class="t"><h1>Esami</h1></div><button class="ib" data-act="menu" aria-label="Impostazioni">' + ICON.more + '</button></header></div></div><div class="paper"><div class="in"><div class="exs">';
@@ -1080,8 +789,8 @@ function vEsami() {
   for (const e of order) {
     const st = examStats(e.id);
     if (!st.secs) continue;
-    const isG = g && g.examId === e.id, p = isG && !cal() ? projection() : null;
-    const stats = st.cal ? calStats(st.cal) : (st.slides ? '<b>' + st.slidesDone + '</b> di ' + st.slides + ' slide<br>' : '') + '<b>' + st.secsDone + '</b> di ' + st.secs + ' sezioni' + (st.minutes ? ', restano ' + hours(st.minutes) : '');
+    const isG = g && g.examId === e.id, p = isG ? projection() : null;
+    const stats = (st.slides ? '<b>' + st.slidesDone + '</b> di ' + st.slides + ' slide<br>' : '') + '<b>' + st.secsDone + '</b> di ' + st.secs + ' sezioni' + (st.minutes ? ', restano ' + hours(st.minutes) : '');
     h += '<button class="exc' + (e.paused ? ' paused' : '') + '" data-act="exam" data-id="' + esc(e.id) + '" style="' + gs(e) + '">' +
       '<span class="lf"><span class="nm">' + esc(e.name) + '</span><span class="st" style="display:block">' + stats + '</span></span>' + miniRing(st.secs, st.secsDone, st.pct) +
       '<span class="nx">' + (e.paused ? '<span class="chip">in pausa</span> ' : '') +
@@ -1095,21 +804,19 @@ function vEsami() {
 function openExam(id) {
   const e = exam(id), st = examStats(id);
   const chapters = [];
-  for (const s of st.cal ? st.list.filter(s => !s.day) : st.list) { const nm = s.group || (s.pacr ? (s.chapter || s.title) : 'Attività'); let c = chapters.find(x => x.name === nm); if (!c) chapters.push(c = { name: nm, items: [] }); c.items.push(s); }
-  const firstOpen = st.cal ? -1 : chapters.findIndex(c => c.items.some(s => !s.done));
+  for (const s of st.list.concat(st.opt)) { const nm = s.group || (s.pacr ? (s.chapter || s.title) : 'Attività'); let c = chapters.find(x => x.name === nm); if (!c) chapters.push(c = { name: nm, items: [] }); c.items.push(s); }
+  const firstOpen = chapters.findIndex(c => c.items.some(s => !s.done && !s.opt));
   // «VPR P2 – Gate 1», «VPR P2 – Step 2»: la parte uguale per tutti non serve
   let pre = chapters.length > 1 ? chapters[0].name : ''; for (const c of chapters) while (pre && c.name.indexOf(pre) !== 0) pre = pre.slice(0, -1);
   pre = pre.lastIndexOf('– ') >= 0 ? pre.slice(0, pre.lastIndexOf('– ') + 2) : '';
   let h = '<div style="' + gs(e) + '"><div class="night"><div class="in"><div class="sh-top"><h2>' + esc(e.name) + '</h2><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button></div>' +
-    '<div class="xhead">' + miniRing(st.secs, st.secsDone, st.pct) + '<div class="st">' + (st.cal ? calStats(st.cal, ' fatte') : '<b>' + st.secsDone + '</b> di ' + st.secs + ' sezioni fatte' + (st.slides ? '<br><b>' + st.slidesDone + '</b> di ' + st.slides + ' slide' : '') + '<br>restano <b>' + hours(st.minutes) + '</b> di lavoro') + '</div></div></div></div><div class="paper"><div class="in">';
+    '<div class="xhead">' + miniRing(st.secs, st.secsDone, st.pct) + '<div class="st"><b>' + st.secsDone + '</b> di ' + st.secs + ' sezioni fatte' + (st.slides ? '<br><b>' + st.slidesDone + '</b> di ' + st.slides + ' slide' : '') + '<br>restano <b>' + hours(st.minutes) + '</b> di lavoro</div></div></div></div><div class="paper"><div class="in">';
   if (e.date) h += '<div style="margin:0 0 12px">' + countdown(e) + '</div>';
-  if (st.cal) h += calDays(e, st.cal) + (st.opt.length ? optBlock(st.opt) : '') + (chapters.length ? '<div class="h2"><h2>Fuori dal calendario</h2></div>' : '');
   chapters.forEach((c, i) => {
     const d = c.items.filter(s => s.done).length;
     h += '<details class="chap"' + (i === firstOpen ? ' open' : '') + '><summary><span class="nm">' + esc(c.name.slice(pre.length)) + '</span><span class="v' + (d === c.items.length ? ' full' : '') + '">' + d + '/' + c.items.length + '</span>' + ICON.chev + '</summary>' +
       c.items.map(s => secRow(s, { tag: false, group: false })).join('') + '</details>';
   });
-  if (!st.cal && st.opt.length) h += optBlock(st.opt);
   const g0 = goal(), foc = focusOn(today()).includes(id), hid = ((S.days[today()] || {}).hide || []).includes(id);
   const row = (lab, small, ctrl) => '<div class="r"><span class="lab">' + lab + '<small>' + small + '</small></span>' + ctrl + '</div>';
   const btn = (act, text) => '<button class="btn sm" data-act="' + act + '" data-id="' + esc(id) + '">' + text + '</button>';
@@ -1125,7 +832,7 @@ function openExam(id) {
 
 /* ---------- Andamento ---------- */
 function vAndamento() {
-  const g = goal(), st = streak(), t = today(), c = cal();
+  const g = goal(), st = streak(), t = today();
   let h = '<div class="night"' + (g ? ' style="' + gs(exam(g.examId)) + '"' : '') + '><div class="in"><header class="hd"><div class="t"><h1>Andamento</h1></div><button class="ib" data-act="menu" aria-label="Impostazioni">' + ICON.more + '</button></header>';
   let tot = 0, tiles = '', proj = '';
   if (g) {
@@ -1133,13 +840,11 @@ function vAndamento() {
     let wk = 0; for (let i = 0; i < 7; i++) wk += slidesOn(addDays(mon, i));
     for (let k = g.since, i = 0; k <= t && i < 2000; k = addDays(k, 1), i++) tot += slidesOn(k);
     let wkTarget = 0; for (let i = 0; i < 7; i++) { const k = addDays(mon, i); if (isGoalDay(k)) wkTarget += dayTarget(k); }
-    h += c ? '<div class="big"><b>' + c.lessons.filter(s => s.done).length + '</b><span>di ' + c.lessons.length + ' lezioni<br>restano ' + hm(mins(c.steps.filter(isOpen))) + '</span></div>' + calChart(c, exam(g.examId)) :
-      '<div class="big"><b>' + wk + '</b><span>' + esc(g.unit) + ' questa settimana<br>su ' + wkTarget + ' previste</span></div>' + chart(g);
-    tiles = '<div class="tiles" style="' + gs(exam(g.examId)) + '"><div class="tile"><b>' + st.cur + '</b><span>' + (st.cur === 1 ? 'giorno' : 'giorni') + ' di fila con ' + (c ? 'la lista finita' : 'l\'obiettivo') + '</span></div>' +
+    h += '<div class="big"><b>' + wk + '</b><span>' + esc(g.unit) + ' questa settimana<br>su ' + wkTarget + ' previste</span></div>' + chart(g);
+    tiles = '<div class="tiles" style="' + gs(exam(g.examId)) + '"><div class="tile"><b>' + st.cur + '</b><span>' + (st.cur === 1 ? 'giorno' : 'giorni') + ' di fila con l\'obiettivo</span></div>' +
       '<div class="tile"><b>' + st.best + '</b><span>la serie migliore</span></div>' +
       '<div class="tile"><b>' + tot + '</b><span>' + esc(g.unit) + ' dal ' + esc(F.dm.format(kdate(g.since))) + '</span></div></div>';
-    const p = c ? null : projection();
-    if (c) proj = '<p class="proj">' + calStatus(c, t) + '</p>';
+    const p = projection();
     if (p && p.rem) proj = '<p class="proj">Restano <b>' + p.rem + ' ' + esc(g.unit) + '</b>: a ' + g.target + ' al giorno servono <b>' + plural(p.days, 'giorno', 'giorni') + ' di studio</b>, fino a <b>' + esc(longDay(p.end)) + '</b>. Le domeniche restano libere.</p>';
   } else h += '<p class="msg" style="color:var(--nk2);margin:6px 0 14px">Imposta un obiettivo del giorno per vedere come vai.</p>';
   h += '</div></div><div class="paper"><div class="in">' + tiles + proj + '<div class="h2"><h2>Esami</h2></div>';
@@ -1173,31 +878,11 @@ function chart(g) {
   return '<div class="chart">' + s + '<div class="legend"><span><i style="background:var(--gf)"></i>obiettivo raggiunto</span><span><i style="background:color-mix(in oklab, var(--gf) 46%, #1A2747)"></i>sotto l\'obiettivo</span></div></div>';
 }
 
-function calChart(c, e) {
-  const t = today(), days = []; for (let k = c.from; k <= c.to && days.length < 42; k = addDays(k, 1)) days.push(k);
-  const plan = days.map(k => mins(c.steps.filter(x => x.plan === k))), did = days.map(k => mins(c.steps.filter(x => doneOn(x.t) === k)));
-  const W = 350, H = 178, L = 24, top = 10, bot = 24, bw = (W - L) / days.length, w = Math.min(15, bw - 5), max = Math.max(60, ...plan, ...did) * 1.03;
-  const y = v => top + (H - top - bot) * (1 - v / max), base = y(0), sel = days.includes(UI.day) ? UI.day : days.includes(t) ? t : days[0], i0 = days.indexOf(sel);
-  const bar = (x, v, fill) => { if (!v) return ''; const r = Math.min(4, base - y(v)); return '<path class="b" d="M' + x.toFixed(1) + ' ' + base.toFixed(1) + 'V' + (y(v) + r).toFixed(1) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (w - 2 * r).toFixed(1) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + base.toFixed(1) + 'z" fill="' + fill + '"/>'; };
-  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ore previste e fatte, giorno per giorno">';
-  for (let v = 60; v <= max; v += 60) s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#24335A" stroke-width="1"/><text x="0" y="' + (y(v) + 4).toFixed(1) + '">' + v / 60 + ' h</text>';
-  s += '<line x1="' + L + '" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="#40517C" stroke-width="1"/>';
-  days.forEach((k, i) => {
-    const x = L + i * bw + (bw - w) / 2, d = kdate(k), info = dayInfo(e, k).t;
-    s += '<g class="' + (k === sel ? 'sel' : '') + '">' + bar(x, plan[i], k === sel ? '#46598A' : '#2F406E') + bar(x, did[i], 'var(--gf)') +
-      '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (base + 16).toFixed(1) + '" text-anchor="middle"' + (k === sel ? ' style="fill:var(--nk);font-weight:700"' : '') + '>' + d.getDate() + '</text>' +
-      '<rect class="hit" x="' + (L + i * bw).toFixed(1) + '" y="0" width="' + bw.toFixed(1) + '" height="' + H + '" data-act="day" data-k="' + k + '"><title>' + esc(F.day.format(d) + (info ? ', ' + info : '') + ': previste ' + hm(plan[i]) + ', fatte ' + hm(did[i])) + '</title></rect></g>';
-  });
-  const info = dayInfo(e, sel).t;
-  return '<div class="chart">' + s + '</svg><p class="cap"><b>' + esc(cap(F.day.format(kdate(sel)))) + '</b>' + (info ? ', ' + esc(info) : '') + '<br>Previste ' + hm(plan[i0]) + (sel <= t || did[i0] ? ', fatte ' + hm(did[i0]) : '') + '</p>' +
-    '<div class="legend"><span><i style="background:var(--gf)"></i>fatto</span><span><i style="background:#46598A"></i>previsto</span></div></div>';
-}
-
 /* ---------- menu, obiettivo, slide extra ---------- */
 function openMenu() {
-  const code = !!savedCode(), last = S.applied.slice(-3).reverse(), g = goal(), c = cal();
+  const code = !!savedCode(), last = S.applied.slice(-3).reverse(), g = goal();
   let h = '<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>Impostazioni</h2></div><div class="sett">';
-  h += '<h3>Obiettivo del giorno</h3><div class="set"><div class="r"><span class="lab">' + (c ? 'Il calendario di ' + esc(exam(g.examId).name) + '<small>' + cap(dalAl('da', c.from)) + ' ' + dalAl('a', c.to) + ', ' + c.lessons.length + ' lezioni</small>' : g ? 'Almeno ' + g.target + ' ' + esc(g.unit) + ' di ' + esc(exam(g.examId).name) + '<small>' + g.days.map(d => WD1[d]).join(' ') + ' · da ' + esc(F.dm.format(kdate(g.since))) + '</small>' : 'Nessun obiettivo') + '</span><button class="btn sm" data-act="goal-edit">Modifica</button></div></div>';
+  h += '<h3>Obiettivo del giorno</h3><div class="set"><div class="r"><span class="lab">' + (g ? 'Almeno ' + g.target + ' ' + esc(g.unit) + ' di ' + esc(exam(g.examId).name) + '<small>' + g.days.map(d => WD1[d]).join(' ') + ' · da ' + esc(F.dm.format(kdate(g.since))) + '</small>' : 'Nessun obiettivo') + '</span><button class="btn sm" data-act="goal-edit">Modifica</button></div></div>';
   h += '<h3>Aggiornamenti del piano</h3><div class="set"><div class="r"><span class="lab">' + (code ? 'Codice salvato su questo telefono<small>Le modifiche che chiedi a Claude arrivano da sole quando apri l\'app, con «Annulla».</small>' : 'Serve il tuo codice<small>Lo scrivi una volta e gli aggiornamenti arrivano da soli.</small>') + '</span>' +
     (code ? '<button class="btn sm" data-act="upd-check">Controlla</button>' : '<button class="btn sm g" data-act="code">Inserisci</button>') + '</div>';
   for (const a of last) h += '<div class="r"><span class="lab">' + esc(a.title || a.id) + '<small>applicato ' + esc(F.short.format(new Date(a.at))) + ', ' + esc(F.time.format(new Date(a.at))) + (a.n ? ' · ' + plural(a.n, 'modifica', 'modifiche') : '') + '</small></span></div>';
@@ -1210,73 +895,23 @@ function openMenu() {
 function openGoal() {
   const g = goal() || {}, cands = S.exams.filter(e => sections().some(s => s.examId === e.id && s.slides));
   const ex = g.examId || (cands[0] && cands[0].id) || (S.exams[0] && S.exams[0].id);
-  const days = g.days || [1, 2, 3, 4, 5, 6], byCal = g.mode === 'cal' && !!calOf(ex);
+  const days = g.days || [1, 2, 3, 4, 5, 6];
   let h = '<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>Obiettivo del giorno</h2></div><div class="sett">';
-  h += '<h3>Esame</h3><div class="set"><div class="r"><select class="inp" id="g-ex" data-change="goal-ex">' + S.exams.map(e => '<option value="' + esc(e.id) + '"' + (e.id === ex ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select></div></div>';
-  h += '<div id="g-mode"' + (calOf(ex) ? '' : ' hidden') + '><h3>Cosa mettere nella lista</h3><div class="set"><div class="r"><div class="seg">' + [['cal', 'Il calendario'], ['slide', 'Slide al giorno']].map(m => '<button data-act="gmode" data-m="' + m[0] + '" class="' + ((m[0] === 'cal') === byCal ? 'on' : '') + '" aria-pressed="' + ((m[0] === 'cal') === byCal) + '">' + m[1] + '</button>').join('') + '</div></div></div></div>';
-  h += '<div id="g-sl"' + (byCal ? ' hidden' : '') + '><h3>Quante slide al giorno, almeno</h3><div class="set"><div class="r"><input class="num" id="g-n" type="number" inputmode="numeric" min="1" max="500" value="' + (g.target || 25) + '"><span class="lab">slide<small>La checklist prende le sezioni del piano in ordine fino ad arrivarci</small></span></div></div>';
-  h += '<h3>Giorni</h3><div class="set"><div class="r"><div class="daysel" id="g-days">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<button data-act="gday" data-d="' + d + '" class="' + (days.includes(d) ? 'on' : '') + '" style="--g:var(--ink)">' + WD1[d] + '</button>').join('') + '</div></div></div></div>';
+  h += '<h3>Esame</h3><div class="set"><div class="r"><select class="inp" id="g-ex">' + S.exams.map(e => '<option value="' + esc(e.id) + '"' + (e.id === ex ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select></div></div>';
+  h += '<h3>Quante slide al giorno, almeno</h3><div class="set"><div class="r"><input class="num" id="g-n" type="number" inputmode="numeric" min="1" max="500" value="' + (g.target || 25) + '"><span class="lab">slide<small>La checklist prende le sezioni del piano in ordine fino ad arrivarci</small></span></div></div>';
+  h += '<h3>Giorni</h3><div class="set"><div class="r"><div class="daysel" id="g-days">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<button data-act="gday" data-d="' + d + '" class="' + (days.includes(d) ? 'on' : '') + '" style="--g:var(--ink)">' + WD1[d] + '</button>').join('') + '</div></div></div>';
   h += '<div style="margin:22px 0"><button class="btn pri wide" data-act="goal-save">Salva obiettivo</button></div></div>';
   sheet(h, 'goal');
 }
-function goalMode(m) {
-  $$('#g-mode button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#g-sl').hidden = m === 'cal' && !$('#g-mode').hidden;
-}
-function goalExam(id) { const c = calOf(id); $('#g-mode').hidden = !c; goalMode(c ? 'cal' : 'slide'); }
 function saveGoal() {
-  const ex = $('#g-ex').value, n = Math.round(+$('#g-n').value), byCal = !$('#g-mode').hidden && !!$('#g-mode button.on[data-m=cal]');
+  const ex = $('#g-ex').value, n = Math.round(+$('#g-n').value);
   const days = $$('#g-days button.on').map(b => +b.dataset.d);
-  if (!byCal && !(n >= 1)) { toast('Scrivi quante slide al giorno'); return; }
-  if (!byCal && !days.length) { toast('Scegli almeno un giorno'); return; }
+  if (!(n >= 1)) { toast('Scrivi quante slide al giorno'); return; }
+  if (!days.length) { toast('Scegli almeno un giorno'); return; }
   const old = goal();
-  S.goal = cleanGoal({ examId: ex, target: n >= 1 ? n : 25, unit: old ? old.unit : 'slide', days: days.length ? days : undefined, since: old && old.examId === ex ? old.since : today(), mode: byCal ? 'cal' : '', calOn: (old && old.examId === ex && old.calOn) || today() });
+  S.goal = cleanGoal({ examId: ex, target: n, unit: old ? old.unit : 'slide', days, since: old && old.examId === ex ? old.since : today() });
   delete (S.days[today()] || {}).deal;
-  UI.lit = null; save(); closeSheet(); render(); toast(byCal ? 'La lista di oggi segue il calendario' : 'Obiettivo salvato');
-}
-/* Con il calendario: cosa lasciare a domani. */
-function openLess() {
-  const c = cal(); if (!c) return;
-  const t = today(), skip = (S.days[t] || {}).skip || [], l = dueBy(c, t), keys = Array.from(new Set(l.filter(x => !x.rev).concat(l.filter(x => x.rev)).map(x => x.key)));
-  let h = '<div class="sh-top"><button class="ib" data-act="close" aria-label="Chiudi">' + ICON.close + '</button><h2>Oggi ne faccio meno</h2></div><div class="sett">' +
-    '<p class="small" style="margin:6px 2px 0">Quello che togli passa a domani. Se finisci il resto, la serie continua.</p><div class="set">';
-  for (const k of keys) {
-    const it = l.filter(x => x.key === k), s = it[0].s, off = skip.includes(k);
-    h += '<div class="r' + (off ? ' out' : '') + '"><span class="lab">' + esc(k === REV ? cap(plural(it.length, 'ripasso', 'ripassi')) : (s.code ? s.code + ' ' : '') + s.title) + '<small>' + (off ? 'passa a domani' : mins(it) + '\u00a0min') + '</small></span><button class="btn sm" data-act="skip" data-k="' + esc(k) + '">' + (off ? 'Tieni oggi' : 'A domani') + '</button></div>';
-  }
-  sheet(h + '</div><div style="margin:22px 0"><button class="btn wide" data-act="cal-off">Oggi niente, tutto a domani</button></div></div>', 'less');
-}
-function skipBlock(k) {
-  const t = today(), r = S.days[t] = S.days[t] || {}, a = new Set(r.skip || []);
-  if (a.has(k)) a.delete(k); else a.add(k);
-  if (a.size) r.skip = Array.from(a); else delete r.skip;
-  UI.lit = null; save(); render(); openLess(); $('#sheet .sheet').style.animation = 'none';
-}
-function calPause(on) {
-  const t = today(), r = S.days[t] = S.days[t] || {};
-  if (on) r.off = true; else delete r.off;
-  UI.lit = null; save(); closeSheet(); render(); window.scrollTo(0, 0); if (on) toast('Oggi pausa: la serie resta com\'è');
-}
-// Comincia prima: porta a oggi le lezioni di un altro giorno (o rimette quelle tolte).
-function calStart(day) {
-  const c = cal(); if (!c) return;
-  const t = today(), r = S.days[t] = S.days[t] || {};
-  delete r.off;
-  if (r.skip && r.skip.length) delete r.skip;
-  else r.add = Array.from(new Set((r.add || []).concat(c.list.filter(s => s.day <= day && !s.done).map(s => s.key))));
-  UI.lit = null; save(); render();
-}
-function calAhead(key) {
-  const c = cal(), s = c && c.list.find(x => x.key === key); if (!s) return;
-  const t = today(), r = S.days[t] = S.days[t] || {};
-  r.add = Array.from(new Set((r.add || []).concat(key))); save(); render();
-  toast('Aggiunta a oggi: ' + (s.code ? s.code + ' ' : '') + s.title);
-}
-function openCal(k) {
-  const g = goal(); if (!g) return;
-  UI.calDay = isDate(k) ? k : null; openExam(g.examId);
-  const x = isDate(k) ? $('#c-' + k) : k === 'opt' ? $('#opt') : null;
-  if (x) x.scrollIntoView({ block: 'start' });
+  save(); closeSheet(); render(); toast('Obiettivo salvato');
 }
 function openDayGoal() {
   const g = goal(); if (!g) return;
@@ -1294,7 +929,7 @@ function setDayTarget(n) {
   delete r.deal;
   if (n <= 0) { r.off = true; delete r.target; }
   else { delete r.off; if (n === g.target) delete r.target; else r.target = Math.min(500, n); }
-  save(); closeSheet(); UI.lit = null;
+  save(); closeSheet(); UI.prevOn = null;
   if (n > 0 && !before && slidesOn(t) >= n) UI.celebrate = true;
   render();
   toast(n <= 0 ? 'Oggi pausa dalle slide: la serie resta com\'è' : 'Obiettivo di oggi: ' + n + ' ' + g.unit);
@@ -1347,17 +982,15 @@ function render() {
 function animateMeter() {
   UI.celebrate = false;
   const m = $('#meter'); if (!m) return;
-  const segs = $$('.nl', m), has = (el, c) => el.classList.contains(c), on = segs.filter(el => has(el, 'on')), was = UI.lit, first = !was && !UI.seen;
-  // alla prima apertura si accende tutto quello che è fatto; dopo, solo le tacche nuove
-  const fresh = first ? segs.filter(el => has(el, 'on') || has(el, 'rd')) : was ? on.filter(el => !was.has(el.dataset.k)) : [];
+  const on = +m.dataset.on, rd = +m.dataset.rd, segs = $$('.nl', m), first = UI.prevOn == null && !UI.seen;
+  const from = first ? 0 : UI.prevOn == null || UI.prevOn > on ? on : UI.prevOn;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const c = $('#count'), end = c ? +c.textContent : 0, start = first ? 0 : UI.prevDone == null ? end : UI.prevDone;
-  UI.lit = new Set(on.map(el => el.dataset.k)); UI.prevDone = end; UI.seen = true;
-  if (reduce || !fresh.length) return;
+  UI.prevOn = on; UI.prevDone = end; UI.seen = true;
+  if (reduce || from >= on && !(first && rd)) return;
   // le tacche nuove si accendono una dopo l'altra e il numero le segue
-  const gap = segs.length < 20 ? 70 : first ? 16 : 34;
-  fresh.forEach((el, i) => { el.dataset.c = has(el, 'on') ? 'on' : 'rd'; el.classList.remove('on', 'rd'); el.style.transitionDelay = i * gap + 'ms'; });
-  requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.add(el.dataset.c))));
+  segs.forEach((el, i) => { if (i >= from) { el.classList.remove('on', 'rd'); el.style.transitionDelay = ((i - from) * (first ? 16 : 34)) + 'ms'; } });
+  requestAnimationFrame(() => requestAnimationFrame(() => segs.forEach((el, i) => { if (i >= from) { if (i < on) el.classList.add('on'); else if (i < on + rd) el.classList.add('rd'); } })));
   if (!c || start >= end) return;
   const t0 = performance.now(), ms = Math.min(900, 160 + (end - start) * 36);
   const step = now => { if (!c.isConnected) return; const k = Math.min(1, (now - t0) / ms); c.textContent = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(step); };
@@ -1367,12 +1000,13 @@ function animateMeter() {
 /* ---------- azioni ---------- */
 function toggle(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
-  const k = today(), before = progress(k).n;
+  const g = goal(), k = today(), before = g ? slidesOn(k) : 0;
   if (t.status === 'done') { t.status = 'todo'; t.doneAt = null; haptic(5); }
   else { t.status = 'done'; t.doneAt = Date.now(); haptic(9); }
   dirty(); save();
-  const now = progress(k);
-  if (now.of > 0 && before < now.of && now.n >= now.of) { UI.celebrate = true; haptic([12, 60, 18]); setTimeout(() => toast(cal() ? 'Lista di oggi finita' : 'Obiettivo di oggi raggiunto: ' + now.n + ' ' + goal().unit), 350); }
+  const after = g ? slidesOn(k) : 0;
+  const tgt = g ? dayTarget(k) : 0;
+  if (g && tgt > 0 && before < tgt && after >= tgt) { UI.celebrate = true; haptic([12, 60, 18]); setTimeout(() => toast('Obiettivo di oggi raggiunto: ' + after + ' ' + g.unit), 350); }
   render();
 }
 function takeNext() {
@@ -1397,14 +1031,6 @@ const ACT = {
   pause: el => { const e = S.exams.find(x => x.id === el.dataset.id); if (!e) return; e.paused = !e.paused; save(); render(); toast(e.paused ? e.name + ' in pausa' : e.name + ' di nuovo attivo'); },
   close: () => closeSheet(),
   menu: () => openMenu(),
-  cal: el => openCal(el.dataset.k),
-  'cal-start': el => calStart(el.dataset.k),
-  'cal-on': () => calPause(false),
-  'cal-off': () => calPause(true),
-  ahead: el => calAhead(el.dataset.k),
-  less: () => openLess(),
-  skip: el => skipBlock(el.dataset.k),
-  gmode: el => goalMode(el.dataset.m),
   'goal-edit': () => openGoal(),
   gday: el => el.classList.toggle('on'),
   'goal-save': () => saveGoal(),
@@ -1432,7 +1058,6 @@ document.addEventListener('change', e => {
   const el = e.target, c = el.dataset && el.dataset.change;
   if (c === 'import' && el.files && el.files[0]) importFile(el.files[0]);
   else if (c === 'exam-date') setExamDate(el.dataset.id, el.value);
-  else if (c === 'goal-ex') goalExam(el.value);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); if (e.key === 'Enter' && e.target.id === 'code-in') submitCode(); });
 
@@ -1504,12 +1129,10 @@ function applyUpdates(pkgs) {
     S.applied.push({ id: String(p.id), title: String(p.title || ''), at: Date.now(), n });
     markSeen(String(p.id)); titles.push(String(p.title || 'Aggiornamento'));
   }
-  dirty(); save(); UI.lit = null; if (sheetId === 'menu' || sheetId === 'code') closeSheet(); render();
+  dirty(); save(); UI.prevOn = null; if (sheetId === 'menu' || sheetId === 'code') closeSheet(); render();
   toast('Piano aggiornato: ' + titles.join(' · '), 'Annulla', () => { S = sanitize(JSON.parse(before)); dirty(); save(); render(); toast('Aggiornamento annullato: lo riapplichi da Impostazioni → Controlla'); }, 12000);
 }
-const TASK_FIELDS = ['examId', 'activity', 'content', 'duration', 'due', 'notBefore', 'note', 'group', 'status', 'sec', 'day', 'slides', 'rev', 'opt'];
-// cambia un'attività e toglie i campi del calendario che non servono più
-function patchTask(t, set) { const n = cleanTask(Object.assign({}, t, pick(set, TASK_FIELDS))); for (const k of ['sec', 'day', 'slides', 'rev', 'opt']) if (!(k in n)) delete t[k]; Object.assign(t, n); }
+const TASK_FIELDS = ['examId', 'activity', 'content', 'duration', 'due', 'notBefore', 'note', 'group', 'status'];
 const pick = (o, keys) => { const r = {}; if (o && typeof o === 'object') for (const k of keys) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; return r; };
 function targets(st, o) {
   const ids = Array.isArray(o.ids) ? o.ids.map(String) : o.id ? [String(o.id)] : [];
@@ -1517,8 +1140,7 @@ function targets(st, o) {
   const m = o.match && typeof o.match === 'object' ? o.match : null;
   if (m) list = list.concat(st.tasks.filter(t => !ids.includes(t.id) && (!m.examId || t.examId === m.examId) && (!m.group || t.group === m.group) &&
     (!m.activity || t.activity === m.activity) && (!m.content || t.content.toLowerCase().includes(String(m.content).toLowerCase())) && (!m.prefix || t.id.indexOf(String(m.prefix)) === 0)));
-  // «if»: solo quelle in un certo stato, per esempio le già fatte
-  return o.if && o.if.status ? list.filter(t => t.status === o.if.status) : list;
+  return list;
 }
 /* Operazioni: exam (crea/aggiorna), tasks (aggiunge se mancano), task (aggiorna), done/todo/cancel (per id o corrispondenza), goal, move. */
 function applyPkg(st, p) {
@@ -1528,7 +1150,7 @@ function applyPkg(st, p) {
     if (o.op === 'exam' && o.id) {
       let e = st.exams.find(x => x.id === String(o.id));
       if (!e) { e = cleanExam({ id: o.id, name: (o.set && o.set.name) || 'Esame' }); st.exams.push(e); }
-      Object.assign(e, cleanExam(Object.assign({}, e, pick(o.set, ['name', 'short', 'color', 'date', 'dateLabel', 'paused', 'daily', 'cal'])))); n++;
+      Object.assign(e, cleanExam(Object.assign({}, e, pick(o.set, ['name', 'short', 'color', 'date', 'dateLabel', 'paused', 'daily'])))); n++;
     } else if (o.op === 'tasks' && Array.isArray(o.items)) {
       let at = st.tasks.length;
       if (o.after) { const i = st.tasks.findIndex(t => t.id === String(o.after)); if (i >= 0) at = i + 1; }
@@ -1537,9 +1159,9 @@ function applyPkg(st, p) {
       for (const it of o.items) if (it && it.id && !st.tasks.some(t => t.id === String(it.id))) { st.tasks.splice(at++, 0, cleanTask(it)); n++; }
     } else if (o.op === 'task' && o.id) {
       const t = st.tasks.find(x => x.id === String(o.id));
-      if (t) { patchTask(t, o.set); n++; }
+      if (t) { Object.assign(t, cleanTask(Object.assign({}, t, pick(o.set, TASK_FIELDS)))); n++; }
     } else if (o.op === 'set' && o.set && typeof o.set === 'object') {
-      for (const t of targets(st, o)) { patchTask(t, o.set); n++; }
+      for (const t of targets(st, o)) { Object.assign(t, cleanTask(Object.assign({}, t, pick(o.set, TASK_FIELDS)))); n++; }
     } else if (o.op === 'done' || o.op === 'todo' || o.op === 'cancel') {
       const at = o.at === null ? null : isDate(o.at) ? (o.at === today() ? Date.now() : kdate(o.at).getTime()) : (+o.at > 0 ? +o.at : Date.now());
       for (const t of targets(st, o)) {
@@ -1604,7 +1226,7 @@ function renderWelcome(msg) {
 
 /* ---------- avvio ---------- */
 let lastDay = today();
-function tick() { if (today() !== lastDay) { lastDay = today(); UI.lit = null; if (!sheetOpen()) render(); } }
+function tick() { if (today() !== lastDay) { lastDay = today(); UI.prevOn = null; if (!sheetOpen()) render(); } }
 function boot() {
   const hm = location.hash.match(/^#dati=([A-Za-z0-9-]{6,64})$/);
   if (hm) { rememberCode(hm[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
@@ -1618,7 +1240,7 @@ function boot() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 // Le funzioni del modello restano raggiungibili per le verifiche automatiche.
-window.__mp = { parseContent, sections: () => sections(), applyPkg, fromOld, sanitize, state: () => S, slidesOn, streak, projection, deal, dayState, dayList, calOf, cal };
+window.__mp = { parseContent, sections: () => sections(), applyPkg, fromOld, sanitize, state: () => S, slidesOn, streak, projection, deal, examStats };
 boot();
 </script>
 </body>

@@ -616,11 +616,13 @@ function todaySecs(k) {
   for (const s of list) if (s.done && s.doneAt && dkey(s.doneAt) === k) set.add(s.key);
   return list.filter(s => set.has(s.key));
 }
+// Il primo giorno su cui contare: dalle 21 in poi domani.
+const firstDay = () => new Date().getHours() >= 21 ? addDays(today(), 1) : today();
 function projection() {
   const g = goal(); if (!g) return null;
   const rem = goalSecs().filter(s => !s.done).reduce((n, s) => n + s.slides, 0);
   if (!rem) return { rem: 0, end: null, days: 0 };
-  let left = rem, k = today(), days = 0;
+  let left = rem, k = firstDay(), days = 0;
   for (let i = 0; i < 1500 && left > 0; i++) {
     if (isGoalDay(k)) { const room = k === today() ? Math.max(0, dayTarget(k) - slidesOn(k)) : dayTarget(k); if (room > 0) { left -= room; days++; } }
     if (left > 0) k = addDays(k, 1);
@@ -915,7 +917,7 @@ const studyDay = k => { const g = goal(), r = k === today() ? S.days[k] || {} : 
 function splitOf(e) {
   const L = leftOf(e.id), t = today();
   if (!e.date || e.date < t || e.paused || !L.open.length) return null;
-  const from = new Date().getHours() >= 21 ? addDays(t, 1) : t, all = [];
+  const from = firstDay(), all = [];
   for (let k = from; k < e.date && all.length < 800; k = addDays(k, 1)) all.push(k);
   const lim = addDays(e.date, all.length > 3 ? -2 : -1), today0 = L.st.list.filter(s => s.done && s.doneAt && kindOf(s) === L.main && dkey(s.doneAt) === t).length;
   let days = all.filter(k => k <= lim && studyDay(k)); if (!days.length) days = all.length ? all : [t];
